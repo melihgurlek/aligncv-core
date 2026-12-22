@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+      # The PDF tests compile real LaTeX. The binary is the same release the README points to;
+      # its first run fetches LaTeX packages, so the cache keeps later runs fast.
+      - name: Install tectonic
+        run: |
+          curl -fsSL "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz" | tar -xz
+          echo "TECTONIC=$PWD/tectonic" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-0.17.0-${{ hashFiles('aligncv/templates/jake.tex.j2') }}
+          restore-keys: tectonic-0.17.0-
+      - run: uv run pytest -q -n auto

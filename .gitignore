@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+.env
+*.pdf
+*.aux
+*.log
+*.out
+tectonic
+build/
+node_modules/
+package-lock.json
+/settings.json
+.superpowers/
+usage.jsonl
+
+# Real applications: every company applied to, the notes taken on them, and how each went.
+applications/
+
+# Codex local config, holds an API key
+.codex/
+
+# The Radar's watchlist and everything it has seen: where you are looking, which is as private
+# as where you applied.
+radar/

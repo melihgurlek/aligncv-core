@@ -1,0 +1,2619 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlignCV</title>
+<!-- Inline so there is no /favicon.ico round trip to 404 on, and no static route
+     to carry for one file. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230F7A52%27%2F%3E%3Cpath%20d%3D%27M9%2022.5%2016%209l7%2013.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%2018h8%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        canvas:   'var(--canvas)',   panel:  'var(--panel)',  sunk: 'var(--sunk)',
+        sheet:    'var(--sheet)',    ink:    'var(--ink)',    ink2: 'var(--ink2)',
+        muted:    'var(--muted)',    line:   'var(--line)',   line2:'var(--line2)',
+        brand:    'var(--brand)',    brandh: 'var(--brand-hover)', onbrand:'var(--on-brand)',
+        verified: 'var(--verified)', verifiedbg:'var(--verified-bg)',
+        reworded: 'var(--reworded)', rewordedbg:'var(--reworded-bg)',
+        unbacked: 'var(--unbacked)', unbackedbg:'var(--unbacked-bg)',
+        guard:    'var(--guard)',    guardbg:'var(--guard-bg)',
+        draft:'var(--draft)', applied:'var(--applied)', interviewing:'var(--interviewing)',
+        offer:'var(--offer)', rejected:'var(--rejected)',
+      },
+      fontFamily: {
+        display: ['IBM Plex Sans','ui-sans-serif','system-ui','sans-serif'],
+        body:    ['IBM Plex Sans','ui-sans-serif','system-ui','sans-serif'],
+        doc:     ['Carlito','Calibri','Candara','"Segoe UI"','sans-serif'],
+      },
+      boxShadow: {
+        sheet:  '0 12px 34px -6px rgba(40,33,20,.16), 0 3px 10px -2px rgba(40,33,20,.08)',
+        pop:    '0 16px 40px -8px rgba(30,41,59,.18)',
+        float:  '0 20px 48px -10px rgba(30,41,59,.22)',
+      },
+    },
+  },
+};
+</script>
+<style type="text/tailwindcss">
+:root{
+  --canvas:#F4F1EA; --panel:#FCFBF9; --sunk:#E4DFD2; --sheet:#FFFFFF;
+  --ink:#1C1C18; --ink2:#55534C; --muted:#8A8579;
+  --line:#E8E4DA; --line2:#D5CEBE;
+  --brand:#1E293B; --brand-hover:#0F172A; --on-brand:#FFFFFF;
+  --verified:#0F7A52; --verified-bg:#EFF7F2;
+  --reworded:#B45309; --reworded-bg:#FBF3E3;
+  --unbacked:#C2321F; --unbacked-bg:#FCF0EE;
+  --guard:#6D4AC4;    --guard-bg:#F4F1FC;
+  --draft:#8A8579; --applied:#2563EB; --interviewing:#D97706; --offer:#059669; --rejected:#E11D48;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --canvas:#16150F; --panel:#1D1C16; --sunk:#100F0A; --sheet:#FFFFFF;
+  --ink:#EDEAE0; --ink2:#B5B0A3; --muted:#837E71;
+  --line:#2C2A22; --line2:#3D3A30;
+  --brand:#E7E3D7; --brand-hover:#FFFFFF; --on-brand:#1D1C16;
+  --verified:#4FB98A; --verified-bg:#12241C;
+  --reworded:#E0A44A; --reworded-bg:#2A2114;
+  --unbacked:#E8796A; --unbacked-bg:#2B1815;
+  --guard:#A88CE8;    --guard-bg:#1F1A2B;
+  --draft:#837E71; --applied:#6FA0F0; --interviewing:#E0A44A; --offer:#4FB98A; --rejected:#E8798F;
+  color-scheme:dark;
+}}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--canvas);color:var(--ink);font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;
+  font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:var(--line2);border:3.5px solid transparent;background-clip:content-box;border-radius:9px}
+.ms{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;line-height:1;
+  letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;
+  -webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-size:18px;user-select:none}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+[contenteditable]:focus{outline:0}
+[contenteditable]:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:3px}
+input.fit{field-sizing:content;min-width:6ch;max-width:44ch}
+/* A select is otherwise sized by its longest option, so "Draft" sat in a box cut for
+   "interviewing" with the label adrift from the chevron. */
+select.fit{field-sizing:content}
+.pt:empty::before{content:attr(data-ph);color:var(--muted);font-style:italic}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+.shimmer::after{content:"";position:absolute;inset:0;width:30%;
+  background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:shimmer 1.4s ease-in-out infinite}
+.nav-drawer{position:absolute;z-index:45;inset:0 auto 0 71px;width:280px;background:var(--panel);
+  border-right:1px solid var(--line2);box-shadow:18px 0 36px rgba(40,33,20,.13);transform:translateX(-110%);
+  opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease}
+.nav-open .nav-drawer{transform:translateX(0);opacity:1;pointer-events:auto}
+.nav-label{display:none}
+.review-item{width:100%;display:grid;grid-template-columns:3px minmax(0,1fr) auto;gap:12px;
+  align-items:stretch;text-align:left;padding:15px 0;border-bottom:1px solid var(--line)}
+.review-mark{background:var(--brand);border-radius:99px}.review-item[data-kind=unsafe] .review-mark{background:var(--unbacked)}
+.review-copy{display:grid;gap:3px}.review-copy strong{font-size:14px}.review-copy small{color:var(--muted);line-height:1.35}
+.ready-panel{padding:18px;border:1px solid color-mix(in srgb,var(--verified) 38%,transparent);
+  background:var(--verified-bg);border-radius:8px;color:var(--verified)}
+.intake-grid{grid-template-columns:minmax(0,1fr) 280px}
+#app.intake-mode{grid-template-columns:72px minmax(0,1fr)!important;
+  grid-template-areas:'side top' 'side doc' 'side ask'!important}
+#app.intake-mode #rail,#app.intake-mode #modebar{display:none}
+#app.radar-mode #askbar{display:none}
+#modebar{display:none}
+/* Above this width the top bar shows its own controls, so the drawer's copies are noise. */
+@media(min-width:900px){.drawer-dup{display:none!important}}
+@media(min-width:1440px){
+  /* Wide enough for navigation and a full-width sheet at once: the drawer stops being an
+     overlay and takes its own column, which is where the company tree belongs. */
+  #app:has(#sidebar.nav-open){grid-template-columns:352px minmax(0,1fr) 400px!important}
+  #sidebar.nav-open{align-items:flex-start}
+  #sidebar.nav-open>#navtoggle{width:72px}
+  #sidebar.nav-open>.rail-action{margin-left:14px}
+  #sidebar.nav-open>.rail-brand{width:72px;display:grid;place-items:start center}
+  #sidebar.nav-open .nav-drawer{box-shadow:none}
+  #app.intake-mode:has(#sidebar.nav-open){grid-template-columns:352px minmax(0,1fr)!important}
+}
+@media(max-width:1500px){.action-label{display:none}.top-action{width:36px;padding-left:0!important;padding-right:0!important;justify-content:center}}
+@media(max-width:1279px){
+  #app{grid-template-columns:0 minmax(0,1fr) 360px!important}
+  #sidebar{position:fixed;left:0;top:0;bottom:auto;width:72px;height:56px;z-index:60}
+  #sidebar>.rail-action,#sidebar>.rail-brand{display:none}
+  .nav-drawer{height:100vh}
+  #top{padding-left:84px}
+  #doc{padding:18px}
+}
+@media(max-width:899px){
+  #app{grid-template-columns:1fr!important;grid-template-rows:56px 44px minmax(0,1fr) auto!important;
+    grid-template-areas:'top' 'mode' 'doc' 'ask'!important}
+  #sidebar{position:fixed;left:0;top:0;width:56px;height:56px;z-index:60;border-bottom:1px solid var(--line)}
+  #sidebar>.rail-action,#sidebar>.rail-brand{display:none}
+  .nav-drawer{left:55px;top:0;bottom:auto;height:100vh}
+  #top{padding-left:68px;padding-right:10px;gap:6px}
+  #top .top-secondary{display:none}
+  #field,#askin{min-width:0}
+  #send{width:48px;padding:0;justify-content:center;font-size:0;flex:none}
+  #send .ms{font-size:18px!important}
+  #hist{width:42px;padding:0;justify-content:center;flex:none}
+  #modebar{display:flex;grid-area:mode;background:var(--panel);border-bottom:1px solid var(--line);padding:5px;gap:4px}
+  #modebar button{flex:1;border-radius:5px;color:var(--muted);font-weight:500}
+  #modebar button[aria-pressed=true]{background:var(--sunk);color:var(--ink)}
+  #doc[data-mobile-hidden],#rail[data-mobile-hidden]{display:none}
+  #rail{grid-area:doc;border-left:0;min-width:0}
+  #doc{grid-area:doc;padding:12px;justify-content:flex-start}
+  #doc iframe{min-width:720px}
+  /* the wide intake rule names a 72px rail column and outranks #app above, which left the
+     form one rail wide on a phone */
+  #app.intake-mode{grid-template-columns:1fr!important;grid-template-rows:56px minmax(0,1fr) auto!important;grid-template-areas:'top' 'doc' 'ask'!important}
+  .intake-grid{grid-template-columns:1fr}.intake-grid>aside{display:none}.intake-grid>div{padding:22px}
+  #askbar>div:last-child{padding:10px}
+  #histlabel{display:none}
+  button,a,select{min-height:40px}
+  button[aria-label=Remove],button[aria-label=Dismiss]{width:40px;height:40px;opacity:1!important}
+  #scrim{padding:8px}#modal{max-height:96vh}#modal>header,#modal .body{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation:none!important}.shimmer::after{animation:none;width:100%;opacity:.4}}
+</style>
+
+<div id="app" class="h-full grid"
+     style="grid-template-columns:72px minmax(0,1fr) 400px;
+            grid-template-rows:56px minmax(0,1fr) auto;
+            grid-template-areas:'side top top' 'side doc rail' 'side ask ask'">
+
+  <!-- sidebar -->
+  <aside id="sidebar" aria-label="Applications" class="relative z-40 bg-panel border-r border-line flex flex-col items-center min-h-0" style="grid-area:side">
+    <button id="navtoggle" aria-label="Open applications" aria-expanded="false"
+      class="h-14 w-full grid place-items-center border-b border-line text-brand hover:bg-sunk">
+      <span aria-hidden="true" class="ms" style="font-size:21px">menu</span>
+    </button>
+    <div class="rail-brand flex-1 pt-4 text-brand" title="AlignCV"><span aria-hidden="true" class="ms" style="font-size:23px">draft</span></div>
+    <button id="newbtn" aria-label="New application" title="New application"
+      class="rail-action w-11 h-11 mb-2 rounded-md bg-brand text-onbrand grid place-items-center hover:bg-brandh">
+      <span aria-hidden="true" class="ms">add</span><span class="nav-label">New application</span></button>
+    <button id="radarbtn" aria-label="Radar" title="Radar: new postings at the companies you watch"
+      class="rail-action relative w-11 h-11 mb-2 rounded-md border border-line2 text-ink grid place-items-center hover:bg-sunk">
+      <span aria-hidden="true" class="ms">radar</span><span class="nav-label">Radar</span>
+      <span id="radarbadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-semibold leading-[18px] text-center text-white" style="background:var(--verified)"></span></button>
+    <button id="bankbtn" aria-label="Your content" title="Your content"
+      class="rail-action w-11 h-11 mb-3 rounded-md border border-line2 text-ink grid place-items-center hover:bg-sunk">
+      <span aria-hidden="true" class="ms">inventory_2</span><span class="nav-label">Your content</span></button>
+    <div id="navdrawer" class="nav-drawer flex flex-col" aria-hidden="true" inert>
+      <h1 class="h-14 flex-none flex items-center gap-2.5 px-5 m-0 border-b border-line font-display font-bold tracking-tight text-[16px]">
+        <span aria-hidden="true" class="ms text-brand" style="font-size:21px">draft</span>AlignCV</h1>
+      <div id="banksummary" class="flex-none mx-3 mt-3 p-3.5 rounded-md bg-sunk border border-line"></div>
+      <div id="tree" class="flex-1 overflow-y-auto p-2.5"></div>
+      <div id="draweractions" data-t="drawer-actions" class="flex-none p-3 border-t border-line grid gap-2"></div>
+    </div>
+  </aside>
+
+  <!-- top bar -->
+  <header id="top" class="bg-panel border-b border-line flex items-center gap-3 pl-6 pr-4 min-w-0" style="grid-area:top"></header>
+
+  <nav id="modebar" aria-label="Workspace view">
+    <button data-surface="document" aria-pressed="true">Document</button>
+    <button data-surface="review" aria-pressed="false">Review</button>
+  </nav>
+
+  <!-- hero document -->
+  <main id="doc" class="overflow-auto flex justify-center bg-sunk p-7" style="grid-area:doc"></main>
+
+  <!-- inspector rail -->
+  <aside id="rail" class="bg-panel border-l border-line flex flex-col min-w-0" style="grid-area:rail">
+    <nav id="tabs" role="tablist" aria-label="Application details" class="flex-none flex gap-1 px-3 py-3 border-b border-line"></nav>
+    <div id="body" role="tabpanel" class="flex-1 overflow-y-auto px-4 pt-4 pb-12"></div>
+  </aside>
+
+  <!-- reasoning + ask -->
+  <section id="askbar" class="bg-panel border-t border-line flex flex-col min-h-0" style="grid-area:ask">
+    <div id="log" class="overflow-y-auto px-6" style="max-height:0;transition:max-height .22s ease">
+      <div id="reasons"></div>
+      <div id="msgs"></div>
+    </div>
+    <div class="flex-none px-6 pb-4 pt-3">
+      <div id="chips" class="flex flex-wrap gap-2 mb-2.5"></div>
+      <div class="flex gap-2.5 items-center">
+        <div id="field" class="flex-1 flex items-center gap-2.5 h-12 px-4 rounded-lg bg-canvas border border-line2
+                    focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15 transition">
+          <span aria-hidden="true" class="ms text-muted">forum</span>
+          <input id="askin" autocomplete="off" class="flex-1 bg-transparent border-0 p-0 text-[14px] placeholder:text-muted focus:ring-0"
+                 placeholder="Ask for a change in plain English">
+        </div>
+        <button id="send" class="h-12 px-5 rounded-lg bg-brand text-onbrand font-medium inline-flex items-center gap-2 hover:bg-brandh transition-colors disabled:opacity-40">
+          <span aria-hidden="true" class="ms" style="font-size:18px">arrow_upward</span>Send</button>
+        <button id="hist" class="h-12 px-4 rounded-lg border border-line2 text-ink2 font-medium inline-flex items-center gap-2 hover:bg-canvas transition-colors">
+          <span aria-hidden="true" class="ms" style="font-size:18px">history</span><span id="histlabel">Conversation</span></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="wait" class="hidden fixed left-[72px] right-0 top-[55px] h-0.5 overflow-hidden z-50 shimmer"></div>
+
+<div id="err" class="hidden fixed left-1/2 -translate-x-1/2 bottom-32 z-[90] max-w-2xl flex gap-3 items-start
+     px-4 py-3 bg-panel border border-unbacked border-l-4 rounded-lg shadow-float">
+  <span aria-hidden="true" class="ms text-unbacked flex-none">error</span>
+  <span class="m flex-1 text-[13px]"></span>
+  <button id="errx" aria-label="Dismiss" class="ms text-muted hover:text-ink" style="font-size:18px">close</button>
+</div>
+
+<div id="scrim" class="hidden fixed inset-0 z-[80] grid place-items-center p-9"
+     style="background:rgba(28,28,24,.55);backdrop-filter:blur(6px)">
+  <div id="modal" class="w-full max-h-[88vh] overflow-y-auto bg-canvas border border-line2 rounded-xl shadow-float"
+       style="max-width:1000px">
+    <header class="sticky top-0 z-10 bg-canvas/95 backdrop-blur flex items-center gap-3 px-7 pt-6 pb-4 border-b border-line">
+      <div class="flex-1 min-w-0">
+        <h2 class="font-display font-bold text-[20px] tracking-tight"></h2>
+        <p id="modalsub" class="text-ink2 text-[13px] mt-0.5"></p>
+      </div>
+      <div id="modalactions" class="flex gap-2 items-center"></div>
+      <button id="modalx" class="h-9 px-3.5 rounded-lg border border-line2 text-ink2 font-medium text-[13px] hover:bg-panel">Close</button>
+    </header>
+    <div class="body px-7 py-6"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STATUSES = ['draft','applied','interviewing','offer','rejected'];
+const pretty = s => s.replace(/-/g,' ');
+const listWords = a => a.length < 2 ? (a[0] ?? '') : a.slice(0,-1).join(', ') + ' and ' + a.at(-1);
+
+function h(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function icon(name, cls, size) {
+  const i = h('span','ms ' + (cls||''), name);
+  i.setAttribute('aria-hidden','true');            // the ligature text is decorative, not a label
+  if (size) i.style.fontSize = size + 'px';
+  return i;
+}
+
+const S = { bank:null, tree:[], open:new Set(), cur:null, st:null, jd:'', notes:'', tab:'review', busy:false,
+            provider:'anthropic', providers:['anthropic','openai','openrouter'], navOpen:false,
+            mobileSurface:'document', askFocused:false,
+            view:'app', radar:null, radarKey:null, radarSeen:'', radarOpen:new Set(), radarNote:'' };
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: body ? {'Content-Type':'application/json'} : {},
+                                body: body ? JSON.stringify(body) : null });
+  const txt = await r.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
+  if (!r.ok) throw new Error((data && data.detail) || txt || `Request failed (${r.status})`);
+  return data;
+}
+// A counter, not a flag: two requests can overlap, and the shorter one finishing must not
+// re-enable controls while the longer one is still running.
+let busyCount = 0;
+function busy(on) {
+  busyCount = Math.max(0, busyCount + (on ? 1 : -1));
+  S.busy = busyCount > 0;
+  $('#wait').classList.toggle('hidden', !S.busy); paintTop(); paintAsk();
+}
+// Writes (selection, company notes) still on their way to the server. Opening another
+// application waits for them, so it never reads state they are about to change.
+let inflight = Promise.resolve();
+const track = p => { inflight = Promise.all([inflight, p.catch(() => {})]); return p; };
+function fail(e) { $('#err .m').textContent = String(e.message || e); $('#err').classList.remove('hidden'); }
+$('#errx').onclick = () => $('#err').classList.add('hidden');
+
+/* ---------- bank ---------- */
+const bankItem = (sec, id) => (S.bank[sec] || []).find(i => i.id === id);
+const itemLabel = i => i.role ? `${i.role}, ${i.org}` : i.name;
+const shortLabel = i => i.org || i.name || '';
+function eachBankPoint(fn) {
+  for (const sec of ['experience','projects'])
+    for (const it of S.bank[sec] || [])
+      (it.bullets || []).forEach((b, n) => fn(b, it, n));
+}
+function normaliseBank(bank) {            // tolerate a hand-written content.yaml
+  for (const sec of ['experience','projects'])
+    for (const it of bank[sec] || [])
+      it.bullets = (it.bullets || []).map((b, n) =>
+        typeof b === 'string' ? { id: `${it.id}.${n}`, text: b } : b);
+  return bank;
+}
+function bankBullet(src) {
+  let hit = null;
+  eachBankPoint(b => { if (b.id === src) hit = b.text; });
+  return hit;
+}
+function pointPlace(src) {                // "Orbita 2" — the position is for reading, not identity
+  let label = null;
+  eachBankPoint((b, it, n) => { if (b.id === src) label = `${shortLabel(it)} ${n + 1}`; });
+  return label || src;
+}
+const originalOf = b => (b.sources || []).map(bankBullet).filter(Boolean).join(' ');
+const badSources = b => !(b.sources || []).length || (b.sources || []).some(s => !bankBullet(s));
+const drifted = b => { const o = originalOf(b); return o && o.trim() !== (b.text || '').trim(); };
+
+function selectedBullets() {
+  return ['experience','projects'].flatMap(sec =>
+    (S.st?.selection?.[sec] || []).flatMap(item => item.bullets || []));
+}
+// Capitalised names a bullet claims that its own sources never mention. The opening word is
+// always a verb by the prompt's rules, so it is never a claim. This is deliberately a warning:
+// it cannot tell a technology from a place, and shortening PostgreSQL to Postgres is honest,
+// so a person decides. It needs no vocabulary, which is how it sees a tool the bank has never
+// heard of - the one thing the source-validator provably cannot catch.
+function unbackedNames(b) {
+  const text = (b.text || '').trim();
+  const src = (originalOf(b).match(/[A-Za-z0-9.+#-]{2,}/g) || []);
+  const out = new Set();
+  // The trailing \b matters: without it a full stop is swallowed into the word, "Kubernetes."
+  // matches nothing in the source and "Postgres." stops matching "PostgreSQL".
+  for (const w of text.match(/\b[A-Z][A-Za-z0-9.+#-]{1,}\b/g) || []) {
+    if (text.startsWith(w)) continue;
+    if (src.some(s => s.toLowerCase().includes(w.toLowerCase()) || w.toLowerCase().includes(s.toLowerCase()))) continue;
+    out.add(w);
+  }
+  return [...out].sort();
+}
+
+function reviewItems() {
+  if (!S.st) return [];
+  const items = [];
+  const unsafe = selectedBullets().filter(badSources).length;
+  const rewritten = selectedBullets().filter(drifted).length;
+  const hard = S.st.fit?.hard_unmet || [];
+  const keywords = S.st.gaps?.keywords_absent || [];
+  const tracked = (S.radar?.postings || []).find(p => p.app === `${S.cur.company}/${S.cur.slug}`);
+  if (tracked && !tracked.open)
+    items.push({kind:'review', title:'The posting has been taken down',
+                detail:`The Radar has not seen it on ${tracked.company}'s board since ${ago(tracked.closed)}. They may have filled it.`, tab:'job'});
+  if (S.st.status === 'interviewing' && !S.prep)
+    items.push({kind:'review', title:'You have an interview: prepare for it', detail:'Likely questions, answered only from your content.', tab:'prep'});
+  if (S.st.pages !== 1) items.push({kind:'unsafe', title:`Résumé is ${S.st.pages} pages`, detail:'Cut material before downloading.', tab:'resume'});
+  if (unsafe) items.push({kind:'unsafe', title:`${unsafe} unsupported ${unsafe === 1 ? 'claim' : 'claims'}`, detail:'These cannot be saved until they cite your content.', tab:'resume'});
+  if (hard.length) items.push({kind:'review', title:`${hard.length} hard ${hard.length === 1 ? 'requirement is' : 'requirements are'} unmet`, detail:listWords(hard), tab:'gaps'});
+  if (rewritten) items.push({kind:'pencil', title:`Review ${rewritten} rewritten ${rewritten === 1 ? 'claim' : 'claims'}`, detail:'Check that the meaning still matches your source material.', tab:'resume'});
+  const named = [...new Set(selectedBullets().flatMap(unbackedNames))];
+  if (named.length) items.push({kind:'review', title:`${named.length} ${named.length === 1 ? 'name is' : 'names are'} not in your sources`,
+                                detail:`${listWords(named)} — check you can stand behind ${named.length === 1 ? 'it' : 'them'}.`, tab:'resume'});
+  if (keywords.length) items.push({kind:'review', title:`${keywords.length} supportable ${keywords.length === 1 ? 'term is' : 'terms are'} missing`, detail:listWords(keywords), tab:'gaps'});
+  return items.slice(0, 5);
+}
+function readiness() {
+  const n = reviewItems().length;
+  return n ? `${n} ${n === 1 ? 'thing' : 'things'} to review` : 'Ready to send';
+}
+
+/* ---------- boot ---------- */
+(async function boot() {
+  const [bank, settings, tree] = await Promise.all([
+    api('GET','/api/bank'), api('GET','/api/settings'), api('GET','/api/tree')]);
+  S.bank = normaliseBank(bank);
+  Object.assign(S, settings);
+  S.tree = tree;
+  const cap = window.__capture || takeFragmentCapture();
+  if (cap && cap.text) { S.cur = null; S.st = null; paintAll(); fillFromCapture(cap); loadRadarLate(); return; }
+  const first = S.tree.find(c => c.apps.length);
+  if (first) { S.open.add(first.company); await openApp(first.company, first.apps[0].slug); }
+  else paintAll();
+  loadRadarLate();
+})().catch(fail);
+
+// The Radar listing is large and only feeds a badge and one review item, so it arrives after
+// the first paint. If the Radar view was opened meanwhile, it already holds a fresher copy.
+function loadRadarLate() {
+  api('GET','/api/radar').then(r => {
+    if (S.radar) return;
+    S.radar = r; paintRadarBadge();
+    if (S.st && S.view === 'app') { paintTop(); if (S.tab === 'review') paintRail(); }
+  }).catch(() => {});
+}
+
+// The extension hands a posting over in the fragment, which never reaches the server. Clear it at
+// once so a reload or the history entry does not carry the posting around.
+function takeFragmentCapture() {
+  if (!location.hash.startsWith('#capture=')) return null;
+  let cap = null;
+  try { cap = JSON.parse(decodeURIComponent(location.hash.slice(9))); } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+  return cap;
+}
+
+async function loadTree() { S.tree = await api('GET','/api/tree'); }
+// A status change needs no new listing: the response already carries the state the tree shows.
+function patchTree(ctx, st) {
+  const a = (S.tree.find(c => c.company === ctx.company)?.apps || []).find(x => x.slug === ctx.slug);
+  if (a) { a.status = st.status; a.role = st.role || a.role; }
+}
+let openSeq = 0;
+async function openApp(company, slug) {
+  const mine = ++openSeq;
+  busy(true);
+  try {
+    // Notes typed but not saved would be overwritten below, so they go to the server first, and
+    // so does any save still in flight for the application being left. A failure stops the switch.
+    if (S.notesDirty) await saveNotes();
+    await inflight;
+    const r = await api('GET', `/api/apps/${company}/${slug}`);
+    if (mine !== openSeq) return;                // a later click on another application won
+    S.cur = { company, slug }; S.st = r.state; S.jd = r.jd; S.notes = r.company_notes; S.prep = r.prep;
+    S.letter = r.letter;
+    S.notesCo = company; S.notesDirty = false; S.view = 'app'; S.radarKey = null;
+    S.open.add(company); S.tab = 'review';
+    paintAll();
+  } catch (e) { fail(e); } finally { busy(false); }
+}
+function paintAll() {
+  if (!S.st || S.view === 'radar') setMobileSurface('document');
+  $('#app').classList.toggle('intake-mode', !S.st || S.view === 'radar');
+  $('#app').classList.toggle('radar-mode', S.view === 'radar');
+  paintTree(); paintSummary(); paintTop(); paintDoc(); paintRail(); paintAsk();
+}
+
+function toggleNavigation(force) {
+  const wasOpen = S.navOpen;
+  S.navOpen = force ?? !S.navOpen;
+  $('#sidebar').classList.toggle('nav-open', S.navOpen);
+  $('#navtoggle').setAttribute('aria-expanded', String(S.navOpen));
+  $('#navtoggle').setAttribute('aria-label', S.navOpen ? 'Close applications' : 'Open applications');
+  $('#navdrawer').toggleAttribute('inert', !S.navOpen);
+  $('#navdrawer').setAttribute('aria-hidden', String(!S.navOpen));
+  if (wasOpen && !S.navOpen) $('#navtoggle').focus();
+}
+function setMobileSurface(name) {
+  S.mobileSurface = name;
+  $('#doc').toggleAttribute('data-mobile-hidden', name !== 'document');
+  $('#rail').toggleAttribute('data-mobile-hidden', name !== 'review');
+  document.querySelectorAll('#modebar button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.surface === name)));
+}
+const WIDE = matchMedia("(min-width:1440px)");
+// Pinned means the drawer has its own column rather than covering the document, so choosing
+// an application must not collapse it. The toggle still collapses it by hand.
+const navPinned = () => WIDE.matches;
+function closeNav() { if (!navPinned()) toggleNavigation(false); }
+WIDE.addEventListener('change', () => toggleNavigation(WIDE.matches));
+
+$('#navtoggle').onclick = () => toggleNavigation();
+document.querySelectorAll('#modebar button').forEach(b => b.onclick = () => setMobileSurface(b.dataset.surface));
+setMobileSurface(S.mobileSurface);
+toggleNavigation(WIDE.matches);   // open on a wide screen, drawer on a narrow one
+
+function fillFromCapture(cap) {
+  const form = document.querySelector('[data-t=intake]');
+  if (!form) return;
+  const jd = form.querySelector('textarea'), link = form.querySelectorAll('input')[2];
+  jd.value = cap.text.trim();
+  if (cap.url) link.value = cap.url;
+  jd.dispatchEvent(new Event('blur'));       // reads the company and role out of it
+  form.scrollIntoView({ block: 'start' });
+}
+
+function paintSummary() {
+  const s = $('#banksummary'); s.replaceChildren();
+  if (!S.bank) return;
+  const n = (S.bank.experience||[]).length + (S.bank.projects||[]).length;
+  const points = ['experience','projects'].reduce((a,k) => a + (S.bank[k]||[]).reduce((x,i) => x + (i.bullets||[]).length, 0), 0);
+  s.append(h('p','text-ink2 text-[13px] leading-[1.15rem]', `${n} entries · ${points} points to draw on`));
+  const g = h('p','flex items-center gap-1.5 mt-2 pt-2 border-t border-line text-[12px]');
+  g.style.color = 'var(--guard)';
+  g.append(icon('shield','',14), document.createTextNode(`${(S.bank.never_claim||[]).length} rules it must obey`));
+  s.append(g);
+  s.style.cursor = 'pointer';
+  s.onclick = () => openBank();
+}
+const url = () => `/api/apps/${S.cur.company}/${S.cur.slug}`;
+
+/* ---------- sidebar ---------- */
+function paintTree() {
+  const t = $('#tree'); t.replaceChildren();
+  if (!S.tree.length) {
+    const p = h('p','px-2.5 py-2 text-muted text-[13px]','Nothing here yet. Start with a job description.');
+    return t.append(p);
+  }
+  for (const c of S.tree) {
+    const open = S.open.has(c.company);
+    const b = h('button','w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-left font-display font-semibold text-[13px] hover:bg-canvas transition-colors');
+    b.dataset.t = 'company';
+    const car = icon('chevron_right','text-muted transition-transform', 16);
+    if (open) car.style.transform = 'rotate(90deg)';
+    b.append(car, h('span','flex-1 truncate capitalize', pretty(c.company)),
+             h('span','text-muted font-body font-normal text-[12px]', String(c.apps.length)));
+    b.onclick = () => { open ? S.open.delete(c.company) : S.open.add(c.company); paintTree(); };
+    t.append(b);
+    if (!open) continue;
+    for (const a of c.apps) {
+      const on = S.view === 'app' && S.cur && S.cur.company === c.company && S.cur.slug === a.slug;
+      const row = h('div','group flex items-center rounded-lg ' + (on ? 'bg-canvas' : 'hover:bg-canvas'));
+      const j = h('button','flex-1 min-w-0 flex items-center gap-2.5 pl-7 pr-1 py-1.5 rounded-lg text-left text-[13px] transition-colors ' +
+        (on ? 'text-ink font-medium' : 'text-ink2'));
+      const dot = h('span','flex-none w-2 h-2 rounded-full');
+      dot.style.background = `var(--${a.status})`;
+      j.dataset.t = 'app';
+      j.append(dot, h('span','flex-1 truncate', a.role));
+      j.onclick = () => { closeNav(); openApp(c.company, a.slug); };
+      // A sibling, not a child: a button inside a button is invalid and unreachable by keyboard.
+      const rm = del(e => { e.stopPropagation(); confirmDelete(c.company, a.slug, a.role, c.apps.length); }, 'mr-1.5 opacity-50 group-hover:opacity-100');   // visible enough to find, quiet until hovered
+      rm.setAttribute('aria-label', `Delete ${a.role}`);
+      rm.title = `Delete ${a.role}`;
+      rm.dataset.t = 'delapp';
+      row.append(j, rm);
+      t.append(row);
+    }
+  }
+}
+
+function confirmDelete(company, slug, role, siblings) {
+  const lastHere = siblings === 1;
+  const body = h('div','text-ink2 text-[13px] leading-relaxed');
+  body.append(h('p','', `The posting, the tailored selection and the PDF for ${role} all go.`));
+  if (lastHere) {
+    // Saying it plainly beats discovering it afterwards: the notes are only reachable
+    // through a company that has an application in it.
+    body.append(h('p','mt-2', `It is the only application at ${pretty(company)}, so your notes on them go too.`));
+  }
+  body.append(h('p','mt-2 text-muted','This cannot be undone.'));
+
+  const cancel = h('button','h-9 px-3.5 rounded-md border border-line2 bg-panel text-[13px] font-medium','Keep it');
+  cancel.onclick = () => closeModal(true);
+  const go = h('button','h-9 px-3.5 rounded-md text-[13px] font-medium text-white','Delete');
+  go.dataset.t = 'confirmdelete';
+  go.style.background = 'var(--unbacked)';
+  go.onclick = async () => {
+    closeModal(true);
+    busy(true);
+    try {
+      const r = await api('DELETE', `/api/apps/${company}/${slug}`);
+      if (S.cur && S.cur.company === r.company && S.cur.slug === r.slug) { S.cur = null; S.st = null; }
+      S.open.delete(r.company_removed ? company : '');
+      await loadTree();
+      const next = S.tree.find(x => x.apps.length);
+      if (!S.cur && next) { S.open.add(next.company); await openApp(next.company, next.apps[0].slug); }
+      else paintAll();
+    } catch (e) { fail(e); } finally { busy(false); }
+  };
+  modal('Delete this application?', '', body, [cancel, go]);
+}
+
+/* ---------- top bar ---------- */
+const PROVIDER_LABEL = { anthropic:'Claude', openai:'GPT', openrouter:'OpenRouter' };
+
+function providerSelect() {
+  // Global on purpose, so it stays reachable with no application open.
+  const sel = h('select','fit h-9 pl-3 pr-8 rounded-lg border border-line2 bg-panel text-[13px] font-medium');
+  for (const p of S.providers) {
+    const o = h('option','', PROVIDER_LABEL[p] || p); o.value = p;
+    if (p === S.provider) o.selected = true;
+    sel.append(o);
+  }
+  sel.disabled = S.busy;                 // never swap provider mid-generation
+  sel.title = 'Which provider every call runs on';
+  sel.onchange = async () => {
+    const was = S.provider;
+    try { Object.assign(S, await api('PUT','/api/settings',{ provider: sel.value })); }
+    catch (e) { S.provider = was; fail(e); }
+    paintTop();
+  };
+  return sel;
+}
+
+function statusSelect() {
+  const wrap = h('div','relative inline-flex items-center');
+  const dot = h('span','absolute left-3 w-2 h-2 rounded-full pointer-events-none');
+  dot.style.background = `var(--${S.st.status})`;
+  const sel = h('select','fit h-9 pl-7 pr-8 rounded-lg border border-line2 bg-panel text-[13px] font-medium capitalize');
+  sel.setAttribute('aria-label','Application status');
+  for (const status of STATUSES) {
+    const option = h('option','',status); option.value = status;
+    if (status === S.st.status) option.selected = true;
+    sel.append(option);
+  }
+  sel.onchange = async () => {
+    const ctx = S.cur;
+    try {
+      const st = (await api('PUT', url(), { status: sel.value })).state;
+      patchTree(ctx, st);
+      if (S.cur !== ctx) { paintTree(); return; }
+      S.st = st; paintTree(); paintTop();
+    } catch (e) { fail(e); }
+  };
+  wrap.append(dot, sel);
+  return wrap;
+}
+
+function paintDrawerActions() {
+  const d = $('#draweractions'); d.replaceChildren();
+  const action = (id, label, ico, fn) => {
+    const b = h('button','w-full h-10 px-3 rounded-md border border-line2 text-[13px] font-medium flex items-center gap-2.5 hover:bg-sunk', label);
+    b.id = id; b.prepend(icon(ico,'',17)); b.onclick = fn; return b;
+  };
+  d.append(action('drawernew','New application','add',() => $('#newbtn').click()),
+           action('drawerradar','Radar','radar',() => $('#radarbtn').click()),
+           action('drawerbank','Your content','inventory_2',() => $('#bankbtn').click()));
+  const providerRow = h('label','flex items-center gap-3 pt-2 text-[12px] text-muted');
+  providerRow.append(h('span','flex-1','Provider'), providerSelect());
+  if (!S.st || S.view === 'radar') return d.append(providerRow);
+  const review = action('drawerreview',readiness(),'edit_note',() => {
+    S.tab = 'review'; setMobileSurface('review'); closeNav(); paintRail();
+  });
+  const statusRow = h('label','drawer-dup flex items-center gap-3 text-[12px] text-muted');
+  statusRow.append(h('span','flex-1','Status'), statusSelect());
+  const cover = action('drawercover','Write cover letter','mail',() => { closeNav(); $('#top [aria-label="Write cover letter"]').click(); });
+  const rebuild = action('drawerrebuild','Rebuild PDF','refresh',() => { closeNav(); $('#top [aria-label="Rebuild PDF"]').click(); });
+  // These duplicate the top bar; they earn their place only where it hides its controls.
+  for (const el of [review, cover, rebuild]) el.classList.add('drawer-dup');
+  d.append(review, statusRow, providerRow, cover, rebuild);
+}
+
+function paintTop() {
+  const t = $('#top'); t.replaceChildren();
+  if (S.view === 'radar') { radarTop(t); paintDrawerActions(); return; }
+  if (!S.st) {
+    t.append(h('span','font-display font-semibold','Build a résumé for a job'),
+             h('span','text-muted hidden sm:inline','Paste the posting to begin.'),
+             h('span','flex-1'));
+    paintDrawerActions();
+    return;
+  }
+  const title = h('div','min-w-0 mr-auto');
+  const since = (S.st.history || []).filter(x => x.status === S.st.status).at(-1);
+  title.append(h('p','font-display font-bold text-[15px] leading-tight truncate', S.st.role),
+               h('p','text-muted text-[12px] leading-tight truncate',
+                 pretty(S.st.company).replace(/\b\w/g, c => c.toUpperCase())
+                 + (since && S.st.status !== 'draft' ? ` · ${S.st.status} ${ago(since.at)}` : '')));
+  t.append(title);
+
+  const ready = h('button','top-secondary h-9 px-3 rounded-md text-[13px] font-medium inline-flex items-center gap-1.5');
+  const readyNow = reviewItems().length === 0;
+  ready.style.cssText = readyNow
+    ? 'color:var(--verified);background:var(--verified-bg)'
+    : 'color:var(--reworded);background:var(--reworded-bg)';
+  ready.append(icon(readyNow ? 'verified' : 'edit_note','',17), document.createTextNode(readiness()));
+  ready.onclick = () => { S.tab = 'review'; setMobileSurface('review'); paintRail(); };
+  t.append(ready);
+
+  // The original posting, where he applies: a draft started from the Radar used to leave it one
+  // view away, on the Radar card, and the page about the job had no way back to the job.
+  if (S.st.url) t.append(postingLink('top-secondary h-9 px-3 rounded-md border border-line2 bg-panel text-[13px] font-medium'));
+
+  const wrap = statusSelect();
+  wrap.classList.add('top-secondary');
+
+  const btn = (label, ico, fn) => {
+    const b = h('button','top-action top-secondary h-9 px-3 rounded-md border border-line2 bg-panel text-[13px] font-medium inline-flex items-center gap-1.5 hover:bg-sunk transition-colors disabled:opacity-40');
+    b.setAttribute('aria-label', label); b.title = label;
+    b.append(icon(ico,'',17), h('span','action-label',label));
+    b.disabled = S.busy; b.onclick = fn; return b;
+  };
+  const dl = h('a','h-9 px-3.5 rounded-md bg-brand text-onbrand text-[13px] font-medium inline-flex items-center gap-1.5 hover:bg-brandh transition-colors');
+  dl.setAttribute('aria-label','Download PDF');
+  dl.append(icon('download','',17), document.createTextNode('Download PDF'));
+  dl.href = `${url()}/pdf?download=true`;
+  dl.setAttribute('download', '');
+  // Every application was still a draft weeks later: downloading is the moment to ask.
+  dl.addEventListener('click', () => {
+    if (S.st.status === 'draft') setTimeout(() => { S.sentNudge = S.cur.slug; paintTop(); }, 300);
+  });
+
+  if (S.sentNudge === S.cur.slug && S.st.status === 'draft') {
+    const sent = h('button','top-secondary h-9 px-3 rounded-md text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap');
+    sent.dataset.t = 'mark-applied';
+    sent.style.cssText = 'color:var(--applied);background:color-mix(in srgb,var(--applied) 12%,transparent)';
+    sent.append(icon('send','',16), document.createTextNode('Sent it? Mark applied'));
+    sent.onclick = async () => {
+      const ctx = S.cur;
+      try {
+        const st = (await api('PUT', url(), { status: 'applied' })).state;
+        patchTree(ctx, st);
+        if (S.cur !== ctx) { paintTree(); return; }
+        S.st = st; S.sentNudge = null; paintTree(); paintTop();
+      } catch (e) { fail(e); }
+    };
+    t.append(sent);
+  }
+  t.append(wrap, dl,
+    btn('Write cover letter','mail', openLetter),
+    btn('Rebuild PDF','refresh', async () => {
+      busy(true);
+      const ctx = S.cur;
+      try {
+        const pages = (await api('POST', url() + '/render')).pages;
+        if (S.cur !== ctx) return;
+        S.st.pages = pages; paintTop(); refreshPdf();
+      } catch (e) { fail(e); } finally { busy(false); }
+    }));
+  paintDrawerActions();
+}
+
+/* ---------- hero document ---------- */
+function paintDoc() {
+  const d = $('#doc'); d.replaceChildren();
+  if (S.view === 'radar') return d.append(radarView());
+  if (!S.cur) return d.append(newForm());
+  const f = h('iframe','w-full h-full min-h-[640px] rounded-sm shadow-sheet bg-sheet border-0');
+  f.style.maxWidth = '880px';
+  f.title = 'Your resume';
+  f.tabIndex = -1;
+  f.src = `${url()}/pdf?t=${Date.now()}#view=Fit&toolbar=0`;
+  d.append(f);
+}
+function refreshPdf() { const f = $('#doc iframe'); if (f) f.src = `${url()}/pdf?t=${Date.now()}#view=Fit&toolbar=0`; }
+
+function newForm() {
+  const w = h('div','intake-grid m-auto w-full grid gap-5');
+  w.dataset.t = 'intake';
+  w.style.maxWidth = '1020px';
+
+  const card = h('div','bg-panel border border-line rounded-lg p-8');
+  card.append(h('h2','font-display font-bold text-[28px] tracking-[-.025em] mb-2','Build a résumé for this job'),
+              h('p','text-ink2 mb-7 max-w-[660px]','Paste the posting. AlignCV will build a one-page résumé, explain its choices, and flag anything you cannot honestly claim.'));
+  const mk = (label, tag, ph) => {
+    const l = h('label','block mb-4');
+    l.append(h('span','block mb-1.5 font-medium text-[13px]', label));
+    const i = h(tag,'w-full rounded-md border-line2 bg-canvas text-[14px] placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/15');
+    if (ph) i.placeholder = ph;
+    if (tag === 'textarea') { i.rows = 7; i.className += ' leading-relaxed'; i.style.minHeight = '180px'; }
+    l.append(i); return { label:l, control:i };
+  };
+  const job = mk('Job description','textarea','Paste the whole posting here. Company and role fill themselves in.');
+  const company = mk('Company','input','Orbita');
+  const role = mk('Role','input','Backend Engineer');
+  const link = mk('Link to the posting (optional)','input','https://…');
+  const jd = job.control, co = company.control, ro = role.control, li = link.control;
+  const identity = h('div','grid grid-cols-2 gap-3');
+  identity.append(company.label, role.label);
+
+  // Reading the posting fills the two fields below. Anything typed by hand is never overwritten,
+  // and a failure is silent because the fields remain typeable.
+  const hint = h('p','text-[12px] -mt-2 mb-4 min-h-4');
+  let readFor = '';
+  const readPosting = async () => {
+    const text = jd.value.trim();
+    if (text.length < 120 || text === readFor) return;
+    if (co.dataset.typed === '1' && ro.dataset.typed === '1') return;
+    readFor = text;
+    hint.style.color = 'var(--muted)';
+    hint.textContent = 'Reading the posting…';
+    try {
+      const r = await api('POST','/api/posting/read',{ text });
+      let filled = [];
+      if (r.company && co.dataset.typed !== '1') { co.value = r.company; filled.push('company'); }
+      if (r.role && ro.dataset.typed !== '1') { ro.value = r.role; filled.push('role'); }
+      // Offer the posting without the site's furniture. It is swapped in where you can see
+      // and edit it, never behind your back: what you submit is what gets stored.
+      let trimmed = 0;
+      if (r.body && r.body.length < jd.value.length) {
+        trimmed = jd.value.trim().split(/\n/).filter(l => l.trim()).length
+                - r.body.trim().split(/\n/).filter(l => l.trim()).length;
+        if (trimmed > 0) { jd.value = r.body.trim(); jd.dispatchEvent(new Event('input')); }
+      }
+      hint.style.color = 'var(--verified)';
+      const bits = [];
+      if (filled.length) bits.push(`Filled in the ${listWords(filled)} from the posting`);
+      if (trimmed > 0) bits.push(`trimmed ${trimmed} ${trimmed === 1 ? 'line' : 'lines'} of page furniture`);
+      hint.textContent = bits.length ? bits.join(' and ') + ' — correct it if it is wrong.' : '';
+    } catch { hint.textContent = ''; }        // silent: the fields are still typeable
+  };
+  for (const f of [co, ro]) f.oninput = () => { f.dataset.typed = f.value.trim() ? '1' : ''; };
+  jd.onpaste = () => setTimeout(readPosting, 60);
+  jd.addEventListener('input', () => { if (fitArea.firstChild) { fitArea.replaceChildren(); check.classList.remove('hidden'); } });
+  jd.onblur = readPosting;
+  // A first read before a draft: about a cent and ten seconds against a full draft's minute, and
+  // the answer to whether the minute is worth spending.
+  const fitArea = h('div');
+  fitArea.dataset.t = 'intake-fit';
+  const check = h('button','w-full h-10 mb-3 rounded-md border border-line2 bg-panel text-[13px] font-medium inline-flex items-center justify-center gap-2 hover:bg-sunk transition-colors disabled:opacity-60');
+  check.dataset.t = 'intake-check';
+  const checkLabel = () => check.replaceChildren(icon('rule','',17), document.createTextNode('Is it worth it? Check the fit first'));
+  checkLabel();
+  check.onclick = async () => {
+    const text = jd.value.trim();
+    if (text.length < 120) return fail(new Error('Paste the whole posting first.'));
+    check.disabled = true;
+    check.replaceChildren(document.createTextNode('Reading it against your content…'));
+    try { showFit(w, await api('POST','/api/assess',{ text }), 'First read, before any résumé'); }
+    catch (e) { fail(e); }
+    finally { check.disabled = false; checkLabel(); }
+  };
+  const go = h('button','w-full h-12 rounded-md bg-brand text-onbrand font-medium inline-flex items-center justify-center gap-2 hover:bg-brandh transition-colors disabled:opacity-60');
+  go.append(icon('draft','',18), document.createTextNode('Build tailored résumé'));
+  go.dataset.t = 'build';
+  go.onclick = async () => {
+    if (!co.value.trim() || !ro.value.trim() || !jd.value.trim())
+      return fail(new Error('Fill in the company, the role and the job description.'));
+    busy(true); go.disabled = true;
+    const say = t => go.replaceChildren(document.createTextNode(t));
+    say('Building your draft. This usually takes about a minute.');
+    // Subscribe before posting, or the first stages are emitted into an empty room.
+    const jobId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random());
+    let feed = null;
+    try { feed = new EventSource(`/api/progress/${jobId}`); } catch { /* progress is optional */ }
+    if (feed) {
+      feed.onmessage = e => {
+        try { const d = JSON.parse(e.data); say(d.text + (d.secs ? ` · ${d.secs}s` : '…')); } catch {}
+      };
+      feed.onerror = () => feed.close();
+    }
+    try {
+      const r = await api('POST','/api/apps',{company:co.value.trim(), role:ro.value.trim(),
+                                              jd:jd.value, url:li.value.trim(), job:jobId,
+                                              radar:S.radarKey || ''});
+      await loadTree(); await openApp(r.company, r.slug);
+      // the Radar now lists that posting as tailored
+      api('GET','/api/radar').then(x => { S.radar = x; paintRadarBadge(); }).catch(() => {});
+    } catch (e) {
+      fail(e);
+      loadTree().then(paintTree).catch(() => {});   // a draft that was saved but failed to typeset is listed
+    } finally {
+      feed && feed.close();
+      go.disabled = false;
+      go.replaceChildren(icon('draft','',18), document.createTextNode('Build tailored résumé'));
+      busy(false);
+    }
+  };
+  const elsewhere = h('p','text-[13px] text-muted mt-3 text-center');
+  const how = h('a','text-brand hover:underline','Capture it from the job page');
+  how.href = '/bookmarklet'; how.target = '_blank';
+  elsewhere.append(document.createTextNode('No copy-paste: '), how);
+
+  // A contact says "send me your résumé" and there is no posting to tailor it to.
+  const gen = h('section','mt-7 pt-6 border-t border-line');
+  gen.dataset.t = 'general';
+  gen.append(h('h3','font-display font-semibold text-[15px] mb-1','No posting? Build a general résumé'),
+             h('p','text-ink2 text-[13px] mb-3.5','For when someone just asks for your résumé. It leads with your strongest work, same rules: nothing it cannot cite.'));
+  const aim = mk('Aim it at (optional)','input','AI Engineer');
+  const notes = mk('Anything about who asked (optional)','input','A friend’s team at a fintech, mostly backend');
+  const genRow = h('div','grid grid-cols-2 gap-3');
+  genRow.append(aim.label, notes.label);
+  const genGo = h('button','w-full h-10 rounded-md border border-line2 bg-panel text-[13px] font-medium inline-flex items-center justify-center gap-2 hover:bg-sunk transition-colors disabled:opacity-60');
+  const genLabel = () => genGo.replaceChildren(icon('description','',17), document.createTextNode('Build a general résumé'));
+  genLabel();
+  genGo.onclick = async () => {
+    busy(true); genGo.disabled = true;
+    const say = t => genGo.replaceChildren(document.createTextNode(t));
+    say('Building it. This usually takes about a minute.');
+    const jobId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random());
+    let feed = null;
+    try { feed = new EventSource(`/api/progress/${jobId}`); } catch { /* progress is optional */ }
+    if (feed) {
+      feed.onmessage = e => { try { const d = JSON.parse(e.data); say(d.text + (d.secs ? ` · ${d.secs}s` : '…')); } catch {} };
+      feed.onerror = () => feed.close();
+    }
+    try {
+      const r = await api('POST','/api/apps/general',{ aim: aim.control.value.trim(), notes: notes.control.value.trim(), job: jobId });
+      await loadTree(); await openApp(r.company, r.slug);
+    } catch (e) {
+      fail(e);
+      loadTree().then(paintTree).catch(() => {});
+    } finally {
+      feed && feed.close();
+      genGo.disabled = false; genLabel(); busy(false);
+    }
+  };
+  gen.append(genRow, genGo);
+  card.append(job.label, hint, identity, link.label, fitArea, check, go, elsewhere, gen);
+
+  // what it will draw on — true today, no invented score
+  const side = h('aside','bg-panel border border-line rounded-lg p-6 h-fit');
+  side.append(h('h3','font-display font-semibold text-[15px] mb-1','What AlignCV will use'),
+              h('p','text-muted text-[13px] mb-4','Verified facts from your content. Nothing else.'));
+  const counts = [
+    ['work','Jobs', (S.bank.experience||[]).length],
+    ['science','Projects', (S.bank.projects||[]).length],
+    ['school','Schools', (S.bank.education||[]).length],
+    ['sell','Skill groups', Object.keys(S.bank.skills||{}).length],
+  ];
+  for (const [ico, label, n] of counts) {
+    const row = h('div','flex items-center gap-2.5 py-1.5 text-[13px]');
+    row.append(icon(ico,'text-muted',17), h('span','flex-1 text-ink2', label), h('span','font-medium', String(n)));
+    side.append(row);
+  }
+  const guard = h('div','mt-5 pt-5 border-t border-line');
+  const gh = h('div','flex items-center gap-2 mb-1.5');
+  gh.append(icon('shield','',17), h('span','font-display font-semibold text-[13px]',
+    `${(S.bank.never_claim||[]).length} things it must never say`));
+  gh.style.color = 'var(--guard)';
+  guard.append(gh, h('p','text-muted text-[12px] leading-relaxed','Corrections you already made once. Every request carries them.'));
+  side.append(guard);
+
+  w.append(card, side);
+  return w;
+}
+
+// The verdict on a posting before any résumé exists: from the intake's own check, or from the Radar.
+function showFit(form, read, label) {
+  const area = form.querySelector('[data-t=intake-fit]');
+  const f = read.fit;
+  const colour = verdictColour(f);
+  const card = h('section','mb-3 p-4 rounded-lg border');
+  card.dataset.t = 'intake-verdict';
+  card.style.cssText = `border-color:color-mix(in srgb,${colour} 40%,transparent);background:var(--canvas)`;
+  card.append(h('p','text-muted text-[12px] mb-1', label));
+  const head = h('div','flex items-baseline gap-2 mb-1');
+  const hl = h('h3','font-display font-bold text-[16px] tracking-tight', f.headline);
+  hl.style.color = colour;
+  head.append(hl, h('span','flex-1'), h('span','text-[12px] text-muted', f.total ? fitCount(f) : ''));
+  card.append(head);
+  if (read.summary) card.append(h('p','text-ink2 text-[13px] leading-relaxed', read.summary));
+  if (read.pay) {
+    const pay = h('p','flex items-center gap-1.5 mt-1 text-[13px] font-medium');
+    pay.style.color = 'var(--verified)';
+    pay.append(icon('payments','',16), document.createTextNode(read.pay));
+    card.append(pay);
+  }
+  card.append(h('p','text-ink2 text-[13px] mt-1.5 leading-relaxed', f.advice));
+  const more = h('details','mt-2');
+  more.append(h('summary','cursor-pointer text-[12px] font-medium text-ink2', `What they ask for (${(read.requirements || []).length})`));
+  (read.requirements || []).forEach(r => more.append(requirementRow(r)));
+  card.append(more);
+  area.replaceChildren(card);
+  const check = form.querySelector('[data-t=intake-check]');
+  if (check) check.classList.add('hidden');   // read once; editing the posting brings it back
+}
+
+/* ---------- rail ---------- */
+const TABS = [['review','Review'],['resume','Edit'],['gaps','Fit'],['prep','Prep'],['job','Posting'],['notes','Company']];
+function paintRail() {
+  const tb = $('#tabs'); tb.replaceChildren();
+  for (const [k, label] of TABS) {
+    const on = S.tab === k;
+    const b = h('button','flex-1 h-8 rounded-lg text-[13px] font-medium transition-colors ' +
+      (on ? 'bg-canvas text-ink' : 'text-ink2 hover:bg-canvas/60'), label);
+    b.id = `tab-${k}`;
+    b.setAttribute('role','tab');
+    b.setAttribute('aria-controls','body');
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+    b.onclick = () => { S.tab = k; paintRail(); };
+    b.onkeydown = event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const index = (TABS.findIndex(([key]) => key === k) + direction + TABS.length) % TABS.length;
+      S.tab = TABS[index][0];
+      paintRail();
+      $(`#tab-${S.tab}`).focus();
+    };
+    tb.append(b);
+  }
+  const body = $('#body'); body.replaceChildren();
+  body.setAttribute('aria-labelledby', `tab-${S.tab}`);
+  if (!S.st) return body.append(h('p','text-muted','Open an application to edit it.'));
+  ({ review: railReview, resume: railResume, job: railJob, gaps: railGaps, prep: railPrep, notes: railNotes })[S.tab](body);
+}
+
+// "8 met, 2 partial of 10 requirements". Never 8.5 and never a percentage. Verdicts saved before
+// partial existed carry no `partial`, and read as "8 of 10 requirements".
+function fitCount(f) {
+  return f.partial ? `${f.met} met, ${f.partial} partial of ${f.total} requirements`
+                   : `${f.met} of ${f.total} requirements`;
+}
+// state.json files saved before partial hold a boolean `met`.
+function metState(r) { return r.met === true ? 'met' : r.met === false || !r.met ? 'unmet' : r.met; }
+
+// Red when something they require is missing outright, green when everything holds, amber between.
+function verdictColour(f) {
+  return f.hard_unmet && f.hard_unmet.length ? 'var(--unbacked)'
+       : f.met === f.total && f.total ? 'var(--verified)' : 'var(--reworded)';
+}
+
+// Whether to apply at all outranks every nit below it, so it leads the default surface
+// instead of hiding one click away in the Fit tab.
+function verdictCard() {
+  const f = S.st.fit;
+  if (!f || !f.total) return null;
+  const colour = verdictColour(f);
+  const card = h('button','w-full text-left mb-4 p-4 rounded-lg border');
+  card.dataset.t = 'verdict';
+  card.style.cssText = `border-color:color-mix(in srgb,${colour} 40%,transparent);background:var(--panel)`;
+  const head = h('div','flex items-baseline gap-2 mb-1');
+  const hl = h('h2','font-display font-bold text-[16px] tracking-tight', f.headline);
+  hl.style.color = colour;
+  head.append(hl, h('span','flex-1'), h('span','text-[12px] text-muted', fitCount(f)));
+  card.append(head, h('p','text-ink2 text-[13px] leading-relaxed', f.advice));
+  card.onclick = () => { S.tab = 'gaps'; paintRail(); };
+  card.title = 'Open the full requirement list';
+  return card;
+}
+
+function railReview(b) {
+  const items = reviewItems();
+  const verdict = verdictCard();
+  if (verdict) b.append(verdict);
+  if (!items.length) {
+    const done = h('section','ready-panel');
+    done.append(icon('verified','',20), h('h2','font-display font-semibold text-[16px] mt-2','Ready to send'),
+                h('p','text-[13px] mt-1','It fits one page and every claim is backed by your content.'));
+    b.append(done);
+    return;
+  }
+  b.append(h('p','text-muted text-[12px] mb-1','Review what can materially change this application.'),
+           h('h2','font-display font-semibold text-[18px] mb-2', readiness()));
+  for (const item of items) {
+    const button = h('button','review-item');
+    button.dataset.t = 'review-item';
+    button.dataset.tab = item.tab;
+    button.dataset.kind = item.kind;
+    const copy = h('span','review-copy');
+    copy.append(h('strong','',item.title), h('small','',item.detail));
+    button.append(h('span','review-mark'), copy, icon('chevron_right','text-muted',17));
+    button.onclick = () => { S.tab = item.tab; paintRail(); };
+    b.append(button);
+  }
+  const unsafe = selectedBullets().filter(badSources).length;
+  const proof = h('p','flex items-center gap-2 mt-5 pt-4 border-t border-line text-[12px] text-muted');
+  proof.append(icon(unsafe ? 'warning' : 'shield', unsafe ? 'text-unbacked' : 'text-verified',16),
+               document.createTextNode(unsafe
+                 ? `${unsafe} ${unsafe === 1 ? 'claim needs' : 'claims need'} a source before saving.`
+                 : 'Every selected claim has a traceable source.'));
+  b.append(proof);
+}
+
+/* ---------- interview prep ---------- */
+const PREP_KIND = {
+  requirement: ['They require it', 'var(--verified)', 'var(--verified-bg)'],
+  resume: ['On your résumé', 'var(--reworded)', 'var(--reworded-bg)'],
+  gap: ['A gap', 'var(--unbacked)', 'var(--unbacked-bg)'],
+  behavioural: ['Behavioural', 'var(--guard)', 'var(--guard-bg)'],
+  company: ['Why us', 'var(--ink2)', 'var(--sunk)'],
+};
+function railPrep(b) {
+  const make = h('button','w-full h-10 rounded-md bg-brand text-onbrand font-medium text-[13px] inline-flex items-center justify-center gap-2 hover:bg-brandh disabled:opacity-50');
+  make.dataset.t = 'prep-make';
+  make.disabled = S.busy;
+  const label = S.prep ? 'Prepare again' : 'Prepare for the interview';
+  make.append(icon('record_voice_over','',17), document.createTextNode(label));
+  make.onclick = async () => {
+    busy(true); make.disabled = true;
+    make.replaceChildren(document.createTextNode('Reading the posting and your résumé…'));
+    try { S.prep = (await api('POST', url() + '/prep')).prep; paintTop(); }
+    catch (e) { fail(e); }
+    finally { busy(false); paintRail(); }
+  };
+  if (!S.prep) {
+    b.append(h('h2','font-display font-semibold text-[16px] mb-1','Interview prep'),
+             h('p','text-ink2 text-[13px] mb-1 leading-relaxed','The questions this posting and the résumé you sent are most likely to produce, and what you can truthfully say to each, from your content only. Every answer cites its source, the way your résumé does.'),
+             h('p','text-muted text-[12px] mb-4','Gaps get an honest answer, not a bluff. One model call.'),
+             make);
+    return;
+  }
+  const head = h('div','flex items-center gap-2 mb-3');
+  head.append(h('p','flex-1 text-muted text-[12px]', `${S.prep.questions.length} likely questions · prepared ${ago(S.prep.made)}`));
+  const dl = h('a','text-[12px] font-medium text-ink2 hover:underline inline-flex items-center gap-1');
+  dl.href = url() + '/prep.md'; dl.setAttribute('download','');
+  dl.append(icon('download','',15), document.createTextNode('As a page'));
+  head.append(dl);
+  b.append(head);
+  S.prep.questions.forEach((q, n) => {
+    const [tag, fg, bg] = PREP_KIND[q.kind] || PREP_KIND.resume;
+    const card = h('details','group/q py-3 border-t border-line');
+    card.dataset.t = 'prep-question';
+    if (n < 2) card.open = true;
+    const sum = h('summary','cursor-pointer list-none flex gap-2.5 items-start');
+    const t = h('span','flex-none mt-0.5 px-1.5 py-0.5 rounded text-[11px] font-semibold', tag);
+    t.style.cssText = `color:${fg};background:${bg}`;
+    sum.append(t, h('span','font-medium text-[13px] leading-snug', q.question));
+    card.append(sum);
+    const body = h('div','mt-2 ml-1 pl-3 border-l-2');
+    body.style.borderColor = fg;
+    body.append(h('p','text-muted text-[12px] mb-1.5', q.why));
+    if (q.points.length) {
+      const ul = h('ul','grid gap-1');
+      q.points.forEach(x => ul.append(h('li','font-doc text-[14px] leading-[1.35rem] text-ink', x)));
+      body.append(ul);
+    }
+    if (q.sources.length) body.append(h('p','text-[12px] text-muted mt-1.5', 'From ' + listWords(q.sources.map(pointPlace))));
+    if (q.honest) {
+      const hb = h('p','mt-2 p-2.5 rounded text-[13px] leading-relaxed');
+      hb.style.cssText = 'background:var(--unbacked-bg);color:var(--ink)';
+      hb.prepend(h('b','', 'If they press: '));
+      hb.append(document.createTextNode(q.honest));
+      body.append(hb);
+    }
+    card.append(body);
+    b.append(card);
+  });
+  const ask = h('section','mt-4 pt-4 border-t border-line');
+  ask.append(h('h4','font-display font-semibold text-[14px] mb-2','Ask them'));
+  const ul = h('ul','grid gap-1.5 list-disc pl-5 text-[13px] text-ink2');
+  S.prep.ask_them.forEach(x => ul.append(h('li','', x)));
+  ask.append(ul);
+  b.append(ask);
+  make.className = make.className.replace('bg-brand text-onbrand', 'border border-line2 bg-panel text-ink2').replace('hover:bg-brandh','hover:bg-canvas');
+  make.classList.add('mt-5');
+  b.append(make);
+}
+
+function postingLink(cls) {
+  const a = h('a', cls + ' inline-flex items-center gap-1.5 text-ink2 hover:bg-sunk hover:text-ink transition-colors');
+  a.href = S.st.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  a.dataset.t = 'posting-link';
+  a.append(document.createTextNode('Open posting'), icon('open_in_new','',15));
+  return a;
+}
+function railJob(b) {
+  if (S.st.url) {
+    const top = postingLink('h-8 px-3 mb-3 rounded-md border border-line2 bg-panel text-[12px] font-medium');
+    top.firstChild.textContent = 'Open the original posting';
+    b.append(top);
+  }
+  b.append(h('pre','whitespace-pre-wrap font-body text-[13px] leading-relaxed text-ink2 m-0', S.jd));
+}
+
+function railGaps(b) {
+  const g = S.st.gaps || {};
+  const fit = S.st.fit;
+  const reqs = g.requirements || [];
+
+  if (fit && fit.total) {
+    const colour = verdictColour(fit);
+    const card = h('section','p-4 rounded-lg border mb-6');
+    card.style.cssText = `border-color:${colour};background:var(--panel)`;
+    const head = h('div','flex items-baseline gap-2 mb-1');
+    const hl = h('h4','font-display font-bold text-[15px] tracking-tight', fit.headline);
+    hl.style.color = colour;
+    head.append(hl, h('span','flex-1'),
+                h('span','text-[13px] text-muted', fitCount(fit)));
+    card.append(head, h('p','text-ink2 text-[13px] leading-relaxed', fit.advice));
+    b.append(card);
+  }
+
+  const block = (title, list, empty) => {
+    const sec = h('section','mb-6');
+    sec.append(h('h4','font-display font-semibold text-[14px] mb-2.5', title));
+    if (!list.length) return sec.append(h('p','text-muted text-[13px]', empty)), sec;
+    for (const r of list) sec.append(requirementRow(r));
+    return sec;
+  };
+
+  b.append(block('What they ask for', reqs, S.st.general
+    ? 'A general résumé: there is no posting to check it against.' : 'The posting has not been read yet.'));
+
+  const kw = h('section');
+  kw.append(h('h4','font-display font-semibold text-[14px] mb-2.5','Words a recruiter might search for'));
+  kw.append(h('p','text-muted text-[12px] mb-2.5 leading-[1.15rem]',
+    'Terms in the posting your resume never says. Only add one if it is true.'));
+  const chips = h('div','flex flex-wrap gap-1.5');
+  (g.keywords_absent || []).forEach(k => chips.append(h('span','px-2 py-1 rounded bg-canvas border border-line text-[12px] text-ink2', k)));
+  if (!(g.keywords_absent || []).length) chips.append(h('span','text-muted text-[13px]','None.'));
+  kw.append(chips);
+  b.append(kw);
+}
+
+// One requirement the posting states, with what backs it. Shared by the Fit tab and the Radar, so a
+// requirement reads the same before a resume exists as after.
+function requirementRow(r) {
+  const row = h('div','flex gap-3 py-2 border-t border-line');
+  const ico = h('span','flex-none w-[3px] rounded-full self-stretch');
+  // checkable === false is a disposition the posting asks for that no resume can show.
+  // It is listed because they said it, but it is not scored and it is not a failure.
+  const off = r.checkable === false;
+  const st = metState(r);
+  // partial is neither green nor red: some of it is backed, some is not
+  ico.style.background = off ? 'var(--line2)' : st === 'met' ? 'var(--verified)'
+                       : st === 'partial' ? 'var(--reworded)' : 'var(--unbacked)';
+  if (st === 'met' && !off) ico.style.opacity = '.55';
+  const col = h('div','flex-1 min-w-0');
+  const line = h('p','text-[13px]' + (off ? ' text-muted' : ''));
+  line.append(document.createTextNode(r.text));
+  if (off) {
+    const tag = h('span','ml-2 px-1.5 py-0.5 rounded text-[12px] bg-canvas text-muted','not scored - a resume cannot show this');
+    line.append(tag);
+  } else if (st === 'partial') {
+    const tag = h('span','ml-2 px-1.5 py-0.5 rounded text-[12px] font-medium','partial');
+    tag.style.cssText = 'color:var(--reworded);background:var(--reworded-bg)';
+    line.append(tag);
+  } else if (r.hard && st === 'unmet') {
+    const tag = h('span','ml-2 px-1.5 py-0.5 rounded text-[12px] font-medium','they require this');
+    tag.style.cssText = 'color:var(--unbacked);background:var(--unbacked-bg)';
+    line.append(tag);
+  }
+  col.append(line);
+  if (r.evidence) col.append(h('p','text-muted text-[12px] mt-0.5 leading-[1.1rem]', r.evidence));
+  row.append(ico, col);
+  return row;
+}
+
+async function saveNotes() {
+  const company = S.notesCo, notes = S.notes;
+  const saved = (await track(api('PUT', `/api/companies/${company}/notes`, { notes }))).notes;
+  // Skip it if another application opened, or more was typed, while the request was out.
+  if (S.notesCo === company && S.notes === notes) { S.notes = saved; S.notesDirty = false; }
+}
+function railNotes(b) {
+  b.append(h('p','text-ink2 text-[13px] mb-3','Anything you write here is given to the AI for every application at this company.'));
+  const ta = h('textarea','w-full rounded-lg border-line2 bg-canvas text-[13px] leading-relaxed focus:border-brand focus:ring-2 focus:ring-brand/15');
+  ta.rows = 16; ta.value = S.notes || '';
+  ta.placeholder = 'What they build, their stack, who you spoke to, what came up in the phone screen…';
+  const save = h('button','mt-3 h-9 px-4 rounded-lg border border-line2 bg-panel font-medium text-[13px] hover:bg-canvas','Save notes');
+  const mark = h('span','ml-2.5 text-[12px]');
+  mark.style.color = 'var(--reworded)';
+  // survive a tab switch: the rail is rebuilt from S.notes on every repaint
+  ta.oninput = () => {
+    S.notes = ta.value;
+    S.notesCo = S.cur.company;
+    S.notesDirty = true;
+    mark.textContent = 'Not saved yet';
+  };
+  if (S.notesDirty) mark.textContent = 'Not saved yet';
+  // Leaving the box saves too, so clicking another application cannot drop what was typed.
+  ta.onblur = async () => {
+    if (!S.notesDirty) return;
+    try { await saveNotes(); if (!S.notesDirty) mark.textContent = ''; } catch (e) { fail(e); }
+  };
+  save.onclick = async () => {
+    try {
+      await saveNotes();
+      if (!S.notesDirty) mark.textContent = '';
+      save.textContent = 'Saved'; setTimeout(() => (save.textContent = 'Save notes'), 1400);
+    } catch (e) { fail(e); }
+  };
+  b.append(ta, save, mark);
+}
+
+/* ---------- the editor ---------- */
+function railResume(b) {
+  const sel = S.st.selection;
+
+  b.append(section('Education', addMenu('education'), (S.bank.education || [])
+    .filter(e => (sel.education || []).includes(e.id))
+    .map(e => {
+      const it = h('div','group py-3 border-t border-line');
+      const head = h('header','flex items-baseline gap-2');
+      head.append(h('span','font-display font-semibold text-[13px]', e.school),
+                  h('span','flex-1 text-muted text-[13px] truncate', e.degree),
+                  del(() => { sel.education = sel.education.filter(x => x !== e.id); save(); }));
+      it.append(head); return it;
+    })));
+
+  for (const secName of ['experience','projects'])
+    b.append(section(secName === 'experience' ? 'Experience' : 'Projects', addMenu(secName),
+      (sel[secName] || []).map((item, i) => itemBlock(secName, item, i))));
+
+  b.append(section('Skills', addSkillGroup(), Object.entries(sel.skills || {}).map(([g, items]) => {
+    const it = h('div','group py-3 border-t border-line');
+    const head = h('header','flex items-baseline gap-2 mb-2');
+    head.append(h('span','font-display font-semibold text-[13px]', g), h('span','flex-1'),
+                del(() => { delete sel.skills[g]; save(); }));
+    const chips = h('div','flex flex-wrap gap-1.5 items-center');
+    items.forEach(s => {
+      const c = h('span','group/c inline-flex items-center gap-1 px-2 py-1 rounded bg-canvas border border-line text-[12px] text-ink2', s);
+      c.append(del(() => { sel.skills[g] = sel.skills[g].filter(x => x !== s); save(); }, 'opacity-0 group-hover/c:opacity-100'));
+      chips.append(c);
+    });
+    chips.append(menuBtn('Add', ((S.bank.skills||{})[g] || []).filter(s => !items.includes(s))
+      .map(s => [s, () => { sel.skills[g].push(s); save(); }])));
+    it.append(head, chips); return it;
+  })));
+}
+
+function section(title, action, children) {
+  const s = h('section','mb-7');
+  const head = h('h3','flex items-center gap-2 mb-1');
+  head.append(h('span','font-display font-semibold text-[15px] tracking-tight', title), h('span','flex-1'));
+  if (action) head.append(action);
+  s.append(head);
+  if (!children.length) s.append(h('p','text-muted text-[13px] pt-2 border-t border-line','Nothing chosen.'));
+  children.forEach(c => s.append(c));
+  return s;
+}
+
+function itemBlock(secName, item, idx) {
+  const bank = bankItem(secName, item.id) || {};
+  const sel = S.st.selection;
+  const it = h('div','group py-3 border-t border-line');
+  const head = h('header','flex items-baseline gap-2 mb-1');
+  head.append(h('span','font-display font-semibold text-[13px]', bank.role || bank.name || item.id),
+              h('span','flex-1 text-muted text-[13px] truncate', bank.org || bank.subtitle || ''),
+              del(() => { sel[secName].splice(idx, 1); save(); }));
+  it.append(head);
+  (item.bullets || []).forEach((b, bi) => it.append(pointBlock(item, b, bi)));
+
+  const used = new Set((item.bullets || []).flatMap(b => b.sources || []));
+  const spare = (bank.bullets || []).filter(b => !used.has(b.id))
+    .map(b => [b.text, () => { item.bullets.push({ text: b.text, sources: [b.id] }); save(); }]);
+  const foot = h('div','flex flex-wrap gap-1.5 items-center mt-2');
+  foot.append(menuBtn('Add a point', spare));
+  if (secName === 'projects') {
+    (item.tech || []).forEach(tch => {
+      const c = h('span','group/c inline-flex items-center gap-1 px-2 py-1 rounded bg-canvas border border-line text-[12px] text-ink2', tch);
+      c.append(del(() => { item.tech = item.tech.filter(x => x !== tch); save(); }, 'opacity-0 group-hover/c:opacity-100'));
+      foot.append(c);
+    });
+    foot.append(menuBtn('Add tech', (bank.tech || []).filter(t => !(item.tech || []).includes(t))
+      .map(t => [t, () => { (item.tech = item.tech || []).push(t); save(); }])));
+  }
+  it.append(foot);
+  return it;
+}
+
+/* The signature: provenance as marginalia — a rule in the margin, the source named first,
+   the state secondary. The common case (reworded) must read as calm, not as a warning. */
+function citation(b) {
+  const srcs = b.sources || [];
+  if (badSources(b)) {
+    const line = h('p','text-[12px] leading-[1.1rem] font-medium');
+    line.style.color = 'var(--unbacked)';
+    line.textContent = 'Not backed by your content. Saving this will be refused.';
+    return { colour: 'var(--unbacked)', line, extra: null };
+  }
+
+  const where = listWords(srcs.map(pointPlace));
+  const line = h('p','text-[12px] leading-[1.1rem] text-muted');
+  const name = h('span','font-medium', where);
+  name.style.color = 'var(--ink2)';
+  line.append(name);
+
+  if (!drifted(b)) {
+    line.append(document.createTextNode(' · unchanged'));
+    return { colour: 'var(--verified)', line, extra: null };
+  }
+
+  line.append(document.createTextNode(srcs.length > 1 ? ' · merged and reworded' : ' · reworded'));
+  const orig = h('p','hidden mt-1.5 font-doc text-[13px] leading-relaxed text-muted');
+  orig.textContent = originalOf(b);
+  const toggle = h('button','ml-1.5 underline underline-offset-2 opacity-0 group-hover/b:opacity-100 focus:opacity-100 transition-opacity','original');
+  toggle.style.color = 'var(--ink2)';
+  toggle.onclick = () => {
+    const hidden = orig.classList.toggle('hidden');
+    toggle.textContent = hidden ? 'original' : 'hide';
+  };
+  line.append(toggle);
+  return { colour: 'var(--reworded)', line, extra: orig, soft: true };
+}
+
+function pointBlock(item, b, bi) {
+  const w = h('div','group/b flex py-2');
+  w.dataset.t = 'point';
+  w.style.columnGap = '15px';
+
+  const { colour, line, extra, soft } = citation(b);
+  const rule = h('span','flex-none w-[3px] rounded-full self-stretch');
+  rule.style.background = colour;
+  if (soft) rule.style.opacity = '.55';
+
+  const col = h('div','flex-1 min-w-0');
+  const tx = h('div','pt font-doc text-[15px] leading-[1.5rem] rounded px-1 -mx-1 hover:bg-canvas focus:bg-canvas transition-colors', b.text);
+  tx.contentEditable = 'plaintext-only';
+  tx.spellcheck = true;
+  tx.dataset.ph = 'Write the point.';
+  tx.onblur = () => {
+    const v = tx.textContent.trim();
+    if (!v) { tx.textContent = b.text; return fail(new Error('A point cannot be empty. Remove it instead.')); }
+    if (v !== b.text) { b.text = v; save(); }
+  };
+  tx.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); tx.blur(); } };
+
+  line.dataset.t = 'citation';
+  col.append(tx, h('div','mt-1').appendChild ? Object.assign(h('div','mt-1'), {}) : h('div'));
+  col.lastChild.append(line);
+  if (extra) col.append(extra);
+  w.append(rule, col, del(() => { item.bullets.splice(bi, 1); save(); }, 'opacity-0 group-hover/b:opacity-100'));
+  return w;
+}
+
+function del(fn, extra) {
+  const b = h('button','ms flex-none w-6 h-6 grid place-items-center rounded text-muted hover:text-unbacked hover:bg-canvas focus:opacity-100 transition ' +
+             (extra || 'opacity-0 group-hover:opacity-100'), 'close');
+  b.style.fontSize = '16px'; b.title = 'Remove'; b.setAttribute('aria-label','Remove'); b.onclick = fn;
+  return b;
+}
+
+function menuBtn(label, entries) {
+  const wrap = h('span','relative inline-block');
+  const b = h('button','h-7 px-2.5 rounded-lg border border-line2 bg-panel text-[12px] font-medium text-ink2 hover:bg-canvas disabled:opacity-40 transition-colors', label);
+  b.disabled = !entries.length;
+  b.onclick = e => {
+    e.stopPropagation();
+    document.querySelectorAll('.menu').forEach(m => m.remove());
+    const m = h('div','menu absolute right-0 z-30 mt-1.5 p-1.5 rounded-lg bg-panel border border-line2 shadow-pop overflow-y-auto');
+    m.style.cssText += 'min-width:280px;max-width:380px;max-height:340px';
+    entries.forEach(([text, fn]) => {
+      const o = h('button','block w-full text-left px-2.5 py-2 rounded-lg text-[13px] leading-snug text-ink2 hover:bg-canvas hover:text-ink', text);
+      o.onclick = fn; m.append(o);
+    });
+    wrap.append(m);
+    setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }));
+  };
+  wrap.append(b);
+  return wrap;
+}
+
+function addMenu(secName) {
+  const sel = S.st.selection;
+  if (secName === 'education') {
+    const have = new Set(sel.education || []);
+    return menuBtn('Add', (S.bank.education || []).filter(e => !have.has(e.id))
+      .map(e => [e.school, () => { (sel.education = sel.education || []).push(e.id); save(); }]));
+  }
+  const have = new Set((sel[secName] || []).map(i => i.id));
+  return menuBtn('Add', (S.bank[secName] || []).filter(i => !have.has(i.id)).map(i => [itemLabel(i), () => {
+    const entry = { id: i.id, bullets: i.bullets.map(b => ({ text: b.text, sources: [b.id] })) };
+    if (secName === 'projects') entry.tech = (i.tech || []).slice(0, 4);
+    sel[secName].push(entry); save();
+  }]));
+}
+function addSkillGroup() {
+  const sel = S.st.selection;
+  const have = new Set(Object.keys(sel.skills || {}));
+  return menuBtn('Add group', Object.keys(S.bank.skills || {}).filter(g => !have.has(g))
+    .map(g => [g, () => { (sel.skills = sel.skills || {})[g] = [...S.bank.skills[g]]; save(); }]));
+}
+
+let saveSeq = 0;
+function save() { return track(putSelection()); }
+async function putSelection() {
+  paintRail(); busy(true);
+  const ctx = S.cur, mine = ++saveSeq;
+  try {
+    const st = (await api('PUT', url(), { selection: S.st.selection })).state;
+    // Not if another application opened meanwhile (its state is not this one's), nor if a later
+    // save is already out, whose answer includes this edit and more.
+    if (S.cur !== ctx || mine !== saveSeq) return;
+    S.st = st;
+    paintTop(); paintRail(); refreshPdf();
+  } catch (e) { fail(e); }     // the edit stays on screen so it can be corrected
+  finally { busy(false); }
+}
+
+/* ---------- reasoning cards + ask ---------- */
+// Drawn from this resume and this bank, so they name things that exist: they used to name BEACON,
+// Moot and Orbita whoever's content was loaded.
+function suggestions() {
+  const sel = S.st.selection, out = [];
+  const on = (sel.projects || []).map(i => bankItem('projects', i.id)).filter(Boolean);
+  const off = (S.bank.projects || []).filter(p => !(sel.projects || []).some(i => i.id === p.id));
+  if (on.length && off.length) out.push(`Swap ${on.at(-1).name} for ${off[0].name}`);
+  const job = (sel.experience || []).map(i => bankItem('experience', i.id)).find(Boolean);
+  if (job) out.push(`Shorten the ${job.org || job.role} points`);
+  out.push('What did you cut, and why?', 'Make it sound less senior');
+  return out;
+}
+function paintAsk() {
+  const r = $('#reasons'); r.replaceChildren();
+  const reasons = (S.st && S.st.reasons) || [];
+  if (reasons.length) {
+    r.className = 'pt-5 pb-2';
+    r.append(h('p','text-muted text-[12px] mb-2.5', `Why it looks like this — ${reasons.length} decisions`));
+    for (const x of reasons) {
+      const c = h('article','flex gap-3 py-2');
+      c.dataset.t = 'reason';
+      const rule = h('span','flex-none w-[3px] rounded-full');
+      rule.style.background = 'var(--line2)';
+      const col = h('div','flex-1 min-w-0 max-w-[780px]');
+      col.append(h('h4','font-semibold text-[13px] mb-0.5', x.title),
+                 h('p','text-ink2 text-[13px] leading-[1.2rem]', x.detail));
+      c.append(rule, col);
+      r.append(c);
+    }
+  }
+
+  const log = $('#msgs'); log.replaceChildren();
+  const msgs = (S.st && S.st.messages) || [];
+  msgs.forEach(m => log.append(msg(m)));
+  $('#log').scrollTop = $('#log').scrollHeight;
+
+  const chips = $('#chips'); chips.replaceChildren();
+  const firstDraft = S.st && !(S.st.messages || []).some(m => m.role === 'user');
+  if (S.st && S.view === 'app' && !S.busy && (S.askFocused || firstDraft)) for (const s of suggestions()) {
+    const c = h('button','px-2.5 py-1 rounded-md border border-line2 bg-canvas text-[12px] text-ink2 hover:bg-sunk hover:text-ink transition-colors', s);
+    c.dataset.t = 'suggestion';
+    c.onclick = () => { $('#askin').value = s; ask(); };
+    chips.append(c);
+  }
+
+  $('#askin').disabled = $('#send').disabled = !S.st || S.busy || S.view === 'radar';
+  $('#askin').placeholder = S.busy ? 'Working on it — this takes a moment…' : 'Ask for a change in plain English';
+  const open = $('#log').style.maxHeight && $('#log').style.maxHeight !== '0px';
+  $('#histlabel').textContent = open ? 'Hide'
+    : (reasons.length ? `Why & conversation (${reasons.length + msgs.length})` : 'Conversation');
+}
+function msg(m) {
+  const mine = m.role === 'user';
+  const w = h('div', mine ? 'ml-auto w-fit max-w-[70%] my-2 px-3.5 py-2.5 rounded-xl rounded-br-sm bg-canvas border border-line'
+                          : 'max-w-[780px] my-2');
+  if (!mine) {
+    const who = h('div','flex items-center gap-1.5 mb-1');
+    who.append(icon('draft','text-muted',15), h('span','font-display font-semibold text-[12px] text-muted','AlignCV'));
+    w.append(who);
+  }
+  for (const para of m.content.split(/\n{2,}/)) {
+    const p = h('p','mb-2 last:mb-0 text-[13px] leading-relaxed' + (mine ? '' : ' text-ink2'));
+    p.innerHTML = esc(para).replace(/_(.+?)_/g,'<em class="text-muted">$1</em>')
+                           .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+    w.append(p);
+  }
+  return w;
+}
+$('#hist').onclick = () => {
+  const log = $('#log');
+  log.style.maxHeight = log.style.maxHeight === '0px' || !log.style.maxHeight ? '42vh' : '0px';
+  paintAsk();
+};
+$('#newbtn').onclick = () => { closeNav(); S.view = 'app'; S.radarKey = null; S.cur = null; S.st = null; paintAll(); };
+$('#send').onclick = ask;
+$('#askin').onfocus = () => { S.askFocused = true; paintAsk(); };
+$('#askin').onblur = () => setTimeout(() => { S.askFocused = false; paintAsk(); }, 150);
+$('#askin').onkeydown = e => { if (e.key === 'Enter') ask(); };
+async function ask() {
+  const v = $('#askin').value.trim();
+  if (!v || !S.st || S.busy) return;
+  $('#askin').value = '';
+  const ctx = S.cur, st = S.st, sent = { role:'user', content:v };
+  st.messages.push(sent);
+  $('#log').style.maxHeight = '38vh';
+  busy(true); paintAsk();
+  try {
+    const next = (await api('POST', url() + '/chat', { message: v })).state;
+    if (S.cur !== ctx) return;                 // answered after switching application
+    S.st = next;
+    paintTop(); paintRail(); paintAsk(); refreshPdf();
+  } catch (e) {
+    // Nothing was done with it: give the text back rather than make it be typed again.
+    st.messages = st.messages.filter(m => m !== sent);
+    if (S.cur === ctx && !$('#askin').value) $('#askin').value = v;
+    fail(e);
+  } finally { busy(false); paintAsk(); }
+}
+
+/* ---------- your content ---------- */
+function usedSources() {
+  const out = new Set();
+  if (!S.st) return out;
+  for (const sec of ['experience','projects'])
+    for (const i of S.st.selection[sec] || [])
+      for (const b of i.bullets || []) (b.sources || []).forEach(s => out.add(s));
+  return out;
+}
+let draft = null;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,20) || 'item';
+function touched() { const b = $('#banksave') || $('#watchsave'); if (b) { b.disabled = false; b.textContent = 'Save changes'; } }
+
+function field(obj, key, ph, strong) {
+  const i = h('input', 'fit ' + (strong ? 'font-display font-bold text-[15px] tracking-tight ' : 'text-[13px] text-ink2 ') +
+    'bg-transparent border-0 border-b border-transparent hover:border-line2 focus:border-brand focus:ring-0 px-1 py-0.5 min-w-0 placeholder:italic placeholder:text-muted');
+  i.value = obj[key] || ''; i.placeholder = ph;
+  const fit = () => { i.size = Math.max(8, Math.min(46, (i.value || ph).length + 1)); };
+  fit();
+  i.oninput = () => { obj[key] = i.value; fit(); touched(); };
+  return i;
+}
+function chipList(arr, ph) {
+  const wrap = h('div','flex flex-wrap gap-1.5 items-center mt-2');
+  const redraw = () => {
+    wrap.replaceChildren();
+    arr.forEach((x, n) => {
+      const c = h('span','group/c inline-flex items-center gap-1 px-2 py-1 rounded bg-canvas border border-line text-[12px] text-ink2', x);
+      c.append(del(() => { arr.splice(n,1); touched(); redraw(); }, 'opacity-0 group-hover/c:opacity-100'));
+      wrap.append(c);
+    });
+    const add = h('input','w-36 px-2 py-1 rounded border border-dashed border-line2 bg-transparent text-[12px] focus:border-brand focus:ring-0');
+    add.placeholder = ph;
+    add.onkeydown = e => { if (e.key === 'Enter' && add.value.trim()) { arr.push(add.value.trim()); touched(); redraw(); wrap.querySelector('input').focus(); } };
+    wrap.append(add);
+  };
+  redraw();
+  return wrap;
+}
+function pointList(item) {
+  const wrap = h('div','mt-2');
+  const used = usedSources();
+  const redraw = () => {
+    wrap.replaceChildren();
+    (item.bullets || []).forEach((pt, n) => {
+      const text = pt.text ?? '';
+      const on = used.has(pt.id);
+      const row = h('div','group/p flex gap-2 py-1.5 pl-3 border-l-2', '');
+      row.style.borderColor = on ? 'var(--verified)' : 'var(--line2)';
+      const col = h('div','flex-1 min-w-0');
+      const tx = h('div','pt font-doc text-[14px] leading-[1.4rem] rounded px-1 -mx-1 hover:bg-canvas focus:bg-canvas transition-colors', text);
+      tx.contentEditable = 'plaintext-only'; tx.spellcheck = true;
+      tx.dataset.ph = 'Describe what you built and what came of it.';
+      tx.oninput = () => touched();
+      tx.onblur = () => { if (tx.textContent.trim() !== pt.text) { pt.text = tx.textContent.trim(); touched(); } };
+      col.append(tx);
+      row.append(col, del(() => { item.bullets.splice(n,1); touched(); redraw(); }, 'opacity-0 group-hover/p:opacity-100'));
+      wrap.append(row);
+    });
+    const add = h('button','mt-2 h-7 px-2.5 rounded-lg border border-line2 bg-panel text-[12px] font-medium text-ink2 hover:bg-canvas','Add a point');
+    add.onclick = () => { item.bullets.push({ text: '' }); touched(); redraw(); [...wrap.querySelectorAll('.pt')].pop()?.focus(); };
+    wrap.append(add);
+  };
+  redraw();
+  return wrap;
+}
+
+// The never-claim rules that name this entry, shown on its card. At the foot of the bank they
+// were out of sight, so a word one of them put on a résumé ("synthetic") looked invented.
+function rulesFor(item, rules) {
+  const names = [item.name, item.org].filter(x => x && x.trim().length > 2).map(x => x.trim().toLowerCase());
+  return (rules || []).filter(r => r && names.some(n => r.toLowerCase().includes(n)));
+}
+function guardNote(item) {
+  const hits = rulesFor(item, draft.never_claim);
+  if (!hits.length) return null;
+  const m = h('div','mt-3 px-3 py-2.5 rounded-lg text-[13px]');
+  m.dataset.t = 'entry-rules';
+  m.style.cssText = 'background:var(--guard-bg)';
+  const mh = h('div','flex items-center gap-1.5 font-medium mb-1');
+  mh.style.color = 'var(--guard)';
+  mh.append(icon('shield','',15), document.createTextNode(hits.length === 1 ? 'A rule it must obey here' : `${hits.length} rules it must obey here`));
+  const ul = h('ul','list-disc pl-5 text-ink2 leading-relaxed');
+  hits.forEach(x => ul.append(h('li','', x)));
+  m.append(mh, ul,
+    h('p','text-muted text-[12px] mt-1.5','Edit it under Things it must never say, at the bottom.'));
+  return m;
+}
+
+function buildBank(keepDraft) {
+  if (!keepDraft) draft = JSON.parse(JSON.stringify(S.bank));
+  const used = usedSources();
+  const w = h('div');
+
+  /* free-text capture */
+  const cap = h('section','p-5 rounded-lg bg-panel border border-line mb-7');
+  const ch = h('div','flex items-center gap-2 mb-1');
+  ch.append(icon('bolt','',19), h('h3','font-display font-bold text-[15px] tracking-tight','Just tell it what you did'));
+  ch.firstChild.style.color = 'var(--reworded)';
+  cap.append(ch, h('p','text-ink2 text-[13px] mb-3.5',
+    'Notes, half sentences, whatever. It shapes them into resume points and adds the entry below for you to check. It will not invent a number you did not say.'));
+  const ta = h('textarea','w-full rounded-lg border-line2 bg-canvas text-[13px] leading-relaxed focus:border-brand focus:ring-2 focus:ring-brand/15');
+  ta.dataset.t = 'capture';
+  ta.rows = 4;
+  ta.placeholder = 'Built a CLI in Go that batches our nightly exports. Uses worker pools, cut the run from about an hour to twenty minutes. Weekend project, on my GitHub.';
+  const go = h('button','mt-3 h-9 px-4 rounded-lg bg-brand text-onbrand font-medium text-[13px] inline-flex items-center gap-2 hover:bg-brandh disabled:opacity-50');
+  go.append(icon('auto_awesome','',17), document.createTextNode('Draft an entry'));
+  go.onclick = async () => {
+    const text = ta.value.trim();
+    if (!text) return fail(new Error('Write a sentence or two about what you did first.'));
+    go.disabled = true; go.replaceChildren(document.createTextNode('Reading…'));
+    try {
+      const r = await api('POST','/api/bank/draft',{ text });
+      const item = r.item, kind = item.kind;
+      delete item.kind;
+      item._missing = r.missing || [];
+      item.bullets = (item.bullets || []).map(x => (typeof x === 'string' ? { text: x } : x));
+      (kind === 'experience' ? draft.experience : draft.projects).unshift(item);
+      ta.value = ''; touched(); repaintBank();
+      document.querySelector('.fresh')?.scrollIntoView({ block:'center', behavior:'smooth' });
+    } catch (e) { fail(e); }
+    finally { go.disabled = false; go.replaceChildren(icon('auto_awesome','',17), document.createTextNode('Draft an entry')); }
+  };
+  cap.append(ta, go);
+  w.append(cap);
+
+  const card = (item, on, headerBits, bodyBits) => {
+    // Used entries are raised paper with a solid edge; unused ones are flat and outlined.
+    // A difference in kind, not a fade — an opacity drop alone reads as a rendering glitch.
+    const c = h('div','group relative rounded-lg border mb-5 pl-5 pr-4 py-4 transition');
+    c.dataset.t = 'bankcard';
+    if (item._missing) {
+      c.classList.add('fresh');
+      c.style.cssText = 'background:var(--panel);border-color:var(--brand);box-shadow:0 2px 10px -2px rgba(40,33,20,.10)';
+    } else if (on) {
+      c.style.cssText = 'background:var(--panel);border-color:var(--line2);box-shadow:0 1px 3px rgba(40,33,20,.06)';
+    } else {
+      c.style.cssText = 'background:transparent;border-color:var(--line2)';
+    }
+    const spine = h('span','absolute left-0 top-4 bottom-4 w-[3px] rounded-full');
+    spine.style.background = item._missing ? 'var(--brand)' : on ? 'var(--verified)' : 'transparent';
+    c.append(spine);
+    const title = headerBits[0], remove = headerBits.at(-1), meta = headerBits.slice(1, -1);
+    const head = h('header','flex items-center gap-2.5 min-w-0');
+    head.append(title, h('span','flex-1'));
+    if (S.st) {
+      const tag = h('span','flex-none px-2 py-0.5 rounded-full text-[12px] font-medium', on ? 'In this resume' : 'Not used here');
+      tag.dataset.t = 'banktag';
+      tag.style.cssText = on
+        ? 'color:var(--verified);background:var(--verified-bg)'
+        : 'color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px var(--line2)';
+      head.append(tag);
+    }
+    head.append(remove);
+    c.append(head);
+    if (meta.length) {
+      const sub = h('div','flex flex-wrap items-baseline gap-x-1 gap-y-0.5 mt-0.5');
+      meta.forEach((m, i) => {
+        if (i) sub.append(h('span','text-muted text-[13px] px-0.5','·'));
+        sub.append(m);
+      });
+      c.append(sub);
+    }
+    bodyBits.filter(Boolean).forEach(x => c.append(x));
+    if (item._missing && item._missing.length) {
+      const m = h('div','mt-3 p-3 rounded-lg text-[13px]');
+      m.dataset.t = 'missing';
+      m.style.cssText = 'background:var(--reworded-bg)';
+      const mh = h('div','flex items-center gap-1.5 font-medium mb-1');
+      mh.style.color = 'var(--reworded)';
+      mh.append(icon('help','',15), document.createTextNode('Worth adding before you rely on this'));
+      m.append(mh);
+      const ul = h('ul','list-disc pl-5 text-ink2');
+      item._missing.forEach(x => ul.append(h('li','', x)));
+      m.append(ul); c.append(m);
+    }
+    return c;
+  };
+
+  const sec = (title, count, addLabel, addFn) => {
+    const s = h('section','mb-11');
+    const head = h('div','flex items-baseline gap-3 mb-4 pb-2.5 border-b');
+    head.style.borderColor = 'var(--line2)';
+    head.append(h('h3','font-display font-bold text-[18px] tracking-tight', title),
+                h('span','flex-1 text-muted text-[13px]',
+                  count == null ? '' : `${count} ${count === 1 ? 'entry' : 'entries'}`));
+    const a = h('button','h-8 px-3 rounded-lg border border-line2 bg-panel text-[13px] font-medium text-ink2 hover:bg-canvas', addLabel);
+    a.onclick = addFn; head.append(a);
+    s.append(head); return s;
+  };
+
+  const ed = sec('Education', (draft.education||[]).length, 'Add a school', () => { draft.education.push({id:'',school:'',degree:'',dates:'',location:''}); touched(); repaintBank(); });
+  (draft.education || []).forEach((e, n) => ed.append(card(e, S.st ? (S.st.selection.education||[]).includes(e.id) : true,
+    [field(e,'school','University',1), field(e,'degree','B.Sc. in …'), field(e,'dates','Sep 2021 – Jan 2026'),
+     field(e,'location','City, Country'),
+     del(() => { draft.education.splice(n,1); touched(); repaintBank(); })], [])));
+  w.append(ed);
+
+  const ex = sec('Experience', (draft.experience||[]).length, 'Add a job', () => { draft.experience.unshift({id:'',role:'',org:'',location:'',dates:'',tech:[],bullets:['']}); touched(); repaintBank(); });
+  (draft.experience || []).forEach((i, n) => {
+    const on = (i.bullets||[]).some(b => used.has(b.id));
+    ex.append(card(i, on, [field(i,'role','Job title',1), field(i,'org','Company'), field(i,'dates','Jun 2026 – Present'),
+     field(i,'location','City, Country'),
+      del(() => { draft.experience.splice(n,1); touched(); repaintBank(); })],
+      [chipList(i.tech = i.tech || [], 'Add a technology…'), pointList(i), guardNote(i)]));
+  });
+  w.append(ex);
+
+  const pr = sec('Projects', (draft.projects||[]).length, 'Add a project', () => { draft.projects.push({id:'',name:'',subtitle:'',context:'',link:'',tech:[],bullets:['']}); touched(); repaintBank(); });
+  (draft.projects || []).forEach((i, n) => {
+    const on = (i.bullets||[]).some(b => used.has(b.id));
+    pr.append(card(i, on, [field(i,'name','Project name',1), field(i,'subtitle','What it is, in a few words'),
+      field(i,'context','Hackathon / Personal / Coursework'), field(i,'link','github.com/…'),
+      del(() => { draft.projects.splice(n,1); touched(); repaintBank(); })],
+      [chipList(i.tech = i.tech || [], 'Add a technology…'), pointList(i), guardNote(i)]));
+  });
+  w.append(pr);
+
+  const sk = sec('Skills', Object.keys(draft.skills||{}).length, 'Add a group', () => {
+    const name = prompt('Name the group (Languages, Systems, …)');
+    if (name && !draft.skills[name]) { draft.skills[name] = []; touched(); repaintBank(); }
+  });
+  Object.keys(draft.skills || {}).forEach(g => {
+    const c = h('div','group rounded-lg border mb-5 px-5 py-4');
+    c.dataset.t = 'bankcard';
+    c.style.cssText = 'background:var(--panel);border-color:var(--line2);box-shadow:0 1px 3px rgba(40,33,20,.06)';
+    const head = h('header','flex items-baseline gap-2');
+    head.append(h('span','font-display font-semibold text-[14px]', g), h('span','flex-1'),
+                del(() => { delete draft.skills[g]; touched(); repaintBank(); }));
+    c.append(head, chipList(draft.skills[g], 'Add a skill…')); sk.append(c);
+  });
+  w.append(sk);
+
+  /* never-claim */
+  const r = h('section');
+  const box = h('div','p-5 rounded-lg border');
+  box.style.cssText = 'background:var(--guard-bg);border-color:var(--guard)';
+  const rh = h('div','flex items-center gap-2 mb-1');
+  rh.append(icon('shield','',19), h('h3','font-display font-bold text-[15px] tracking-tight','Things it must never say'));
+  rh.firstChild.style.color = 'var(--guard)';
+  box.append(rh, h('p','text-ink2 text-[13px] mb-3',
+    'Corrections you have already made once. Every request carries them, so they cannot creep back in.'));
+  (draft.never_claim || []).forEach((x, n) => {
+    const row = h('div','group/r flex gap-2.5 items-start py-1');
+    row.dataset.t = 'rule';
+    const dot = h('span','flex-none mt-2 w-1 h-1 rounded-full');
+    dot.style.background = 'var(--guard)';
+    row.append(dot);
+    const tx = h('div','flex-1 text-[13px] leading-relaxed text-ink2 rounded px-1.5 py-0.5 hover:bg-panel focus:bg-panel', x);
+    tx.contentEditable = 'plaintext-only';
+    tx.oninput = () => touched();
+    tx.onblur = () => { if (tx.textContent.trim() !== x) { draft.never_claim[n] = tx.textContent.trim(); touched(); } };
+    row.append(tx, del(() => { draft.never_claim.splice(n,1); touched(); repaintBank(); }, 'opacity-0 group-hover/r:opacity-100'));
+    box.append(row);
+  });
+  const addRule = h('button','mt-2 h-8 px-3 rounded-lg border bg-panel text-[13px] font-medium','Add a rule');
+  addRule.style.cssText = 'color:var(--guard);border-color:var(--guard)';
+  addRule.onclick = () => { draft.never_claim.push(''); touched(); repaintBank(); };
+  box.append(addRule);
+  r.append(box); w.append(r);
+  return w;
+}
+function repaintBank() {
+  const wasDirty = $('#banksave') && !$('#banksave').disabled;
+  $('#modal .body').replaceChildren(buildBank(true));
+  if (wasDirty) touched();
+}
+function openBank() {
+  const save = h('button','h-9 px-4 rounded-lg bg-brand text-onbrand font-medium text-[13px] disabled:opacity-40 hover:bg-brandh','Saved');
+  save.id = 'banksave'; save.disabled = true; save.onclick = saveBank;
+  modal('Your content', 'The verified evidence AlignCV may draw on. It can reword or cut these facts, never invent new ones.',
+        buildBank(false), [save]);
+}
+async function saveBank() {
+  const clean = JSON.parse(JSON.stringify(draft));
+  for (const s of ['experience','projects']) {
+    for (const i of clean[s]) {
+      delete i._missing; delete i.kind;
+      i.bullets = (i.bullets || [])
+        .map(b => ({ ...b, text: (b.text || '').trim() }))
+        .filter(b => b.text);
+      if (!(i.role || i.name)) return fail(new Error('Every entry needs a name.'));
+      if (!i.id) i.id = slug(i.role || i.name);
+      if (!i.bullets.length) return fail(new Error(`“${i.role || i.name}” needs at least one point.`));
+    }
+  }
+  for (const e of clean.education) if (!e.id) e.id = slug(e.school);
+  clean.never_claim = (clean.never_claim || []).map(x => x.trim()).filter(Boolean);
+  const btn = $('#banksave'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    S.bank = normaliseBank(await api('PUT','/api/bank', clean));
+    draft = JSON.parse(JSON.stringify(S.bank));
+    btn.textContent = 'Saved';
+    paintRail();
+  } catch (e) { fail(e); btn.disabled = false; btn.textContent = 'Save changes'; }
+}
+$('#bankbtn').onclick = () => { closeNav(); if (S.bank) openBank(); };
+
+/* ---------- radar ---------- */
+// Verdicts in the order worth reading them. "Not enough to judge" is last of those worth a look:
+// the posting is vague, which is not the same as it being wrong for you.
+const RANK = ['Strong fit','Good fit','Worth applying, with a caveat','A stretch','Not enough to judge'];
+const BOARD_URL = {
+  greenhouse: b => `https://job-boards.greenhouse.io/${b}`, lever: b => `https://jobs.lever.co/${b}`,
+  ashby: b => `https://jobs.ashbyhq.com/${b}`, workable: b => `https://apply.workable.com/${b}/`,
+  smartrecruiters: b => `https://jobs.smartrecruiters.com/${b}`, recruitee: b => `https://${b}.recruitee.com/`,
+};
+const atsLabel = a => (S.radar?.systems || []).find(x => x.ats === a)?.label || a;
+const readFit = p => p.read && p.read.fit;
+const worthIt = p => readFit(p) && RANK.includes(readFit(p).headline);
+function appExists(ref) {
+  const [company, slug] = (ref || '').split('/');
+  return S.tree.some(c => c.company === company && c.apps.some(a => a.slug === slug));
+}
+const live = p => p.open && !p.dismissed && !(p.app && appExists(p.app)) && !p.not_employer;
+const byPosted = (a, b) => (b.posted || '').localeCompare(a.posted || '');
+const byRank = (a, b) => RANK.indexOf(readFit(a).headline) - RANK.indexOf(readFit(b).headline) || byPosted(a, b);
+
+function radarGroups() {
+  const ps = S.radar?.postings || [];
+  return {
+    worth: ps.filter(p => live(p) && worthIt(p)).sort(byRank),
+    unread: ps.filter(p => live(p) && !p.read && !p.set_aside).sort(byPosted),
+    weak: ps.filter(p => live(p) && ['Weak fit','Too senior','Not eligible'].includes(readFit(p)?.headline)).sort(byPosted),
+    aside: ps.filter(p => p.open && !p.dismissed && !(p.app && appExists(p.app))
+                          && (p.not_employer || (!p.read && p.set_aside))).sort(byPosted),
+    tailored: ps.filter(p => p.app && appExists(p.app)).sort(byPosted),
+    dismissed: ps.filter(p => p.open && p.dismissed).sort(byPosted),
+  };
+}
+const searchesOn = w => !!(w.discover && (w.discover.linkedin || w.discover.workable));
+// Worth a look and read since the Radar was last opened: what the badge counts.
+const freshSince = (p, since) => live(p) && worthIt(p) && p.read.at > (since || '');
+function radarFreshCount() {
+  return (S.radar?.postings || []).filter(p => freshSince(p, S.radar.opened)).length;
+}
+function paintRadarBadge() {
+  const b = $('#radarbadge');
+  const n = S.view === 'radar' ? 0 : radarFreshCount();
+  b.textContent = n > 99 ? '99+' : String(n);
+  b.classList.toggle('hidden', !n);
+  $('#radarbtn').setAttribute('aria-label', n ? `Radar, ${n} new worth a look` : 'Radar');
+  const d = $('#drawerradar');
+  if (d) d.lastChild.textContent = n ? `Radar · ${n} new` : 'Radar';
+}
+
+function ago(iso) {
+  if (!iso) return '';
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
+  if (days < 1) return 'today';
+  if (days < 2) return 'yesterday';
+  if (days < 14) return `${days} days ago`;
+  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
+  if (days < 730) return `${Math.round(days / 30)} months ago`;
+  return `${Math.round(days / 365)} years ago`;
+}
+// A board can list thirty countries for one remote role; three say where, the rest is a count.
+function place(p) {
+  const parts = (p.location || '').split(/\s*[,;]\s*/).filter(Boolean);
+  let s = parts.length > 3 ? `${parts.slice(0, 3).join(', ')} and ${parts.length - 3} more` : parts.join(', ');
+  if (p.remote && !/remote/i.test(s)) s = s ? `${s} · Remote` : 'Remote';
+  return s || 'Place not given';
+}
+// "posted 5 years ago" on a role that is still open reads as stale; it is a standing role.
+function postedLabel(day) {
+  if (!day) return '';
+  const old = Date.now() - new Date(day).getTime() > 180 * 864e5;
+  return old ? `open since ${new Date(day).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`
+             : `posted ${ago(day)}`;
+}
+function postingMeta(p, extra) {
+  const bits = [p.company, place(p), postedLabel(p.posted),
+                p.board === 'search' ? `found on ${atsLabel(p.ats)}` : atsLabel(p.ats),
+                p.agency ? 'through an agency' : '', p.applicants];
+  if (extra) bits.push(extra);
+  return bits.filter(Boolean).join(' · ');
+}
+
+async function openRadar() {
+  closeNav();
+  try { S.radar = await api('GET','/api/radar'); } catch (e) { return fail(e); }
+  S.view = 'radar';
+  S.radarSeen = S.radar.opened;          // "New" on this visit means read since the last one
+  paintAll(); paintRadarBadge();
+  try { S.radar.opened = (await api('PUT','/api/radar/opened')).opened; } catch {}
+}
+$('#radarbtn').onclick = openRadar;
+
+function radarTop(t) {
+  const r = S.radar;
+  const companies = r ? new Set(r.watch.boards.map(b => b.company)).size : 0;
+  const searching = r && searchesOn(r.watch) && r.where;
+  const title = h('div','min-w-0 mr-auto');
+  const what = searching
+    ? `Searching ${r.where} · ${r.companies} ${r.companies === 1 ? 'company' : 'companies'} hiring · watching ${companies}`
+    : `${companies} ${companies === 1 ? 'company' : 'companies'}`;
+  title.append(h('p','font-display font-bold text-[15px] leading-tight','Radar'),
+               h('p','text-muted text-[12px] leading-tight truncate', !companies && !searching ? 'Watching nothing yet'
+                 : `${what} · checked ${r.checked ? ago(r.checked) : 'never'}`));
+  t.append(title);
+  const watch = h('button','top-action h-9 px-3 rounded-md border border-line2 bg-panel text-[13px] font-medium inline-flex items-center gap-1.5 hover:bg-sunk disabled:opacity-40');
+  watch.setAttribute('aria-label','Watchlist'); watch.title = 'Companies and filters';
+  watch.append(icon('tune','',17), h('span','action-label','Watchlist'));
+  watch.disabled = S.busy || !r;
+  watch.onclick = openWatchlist;
+  const go = h('button','h-9 px-3.5 rounded-md bg-brand text-onbrand text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap hover:bg-brandh transition-colors disabled:opacity-40');
+  go.dataset.t = 'radar-check';
+  go.append(icon('refresh','',17), document.createTextNode('Check now'));
+  go.disabled = S.busy || !(companies || searching);
+  go.onclick = () => radarRun();
+  t.append(watch, go);
+}
+
+// One check of every board, or a read of chosen postings. Progress arrives the way a build's does.
+async function radarRun(keys) {
+  if (S.busy) return;
+  busy(true);
+  const jobId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random());
+  const say = t => { S.radarNote = t; const el = $('#radarstatus'); if (el) el.textContent = t; };
+  say(keys ? 'Reading…' : 'Checking the boards…');
+  let feed = null;
+  try { feed = new EventSource(`/api/progress/${jobId}`); } catch {}
+  if (feed) {
+    feed.onmessage = e => { try { const d = JSON.parse(e.data); say(d.text + (d.secs ? ` · ${d.secs}s` : '…')); } catch {} };
+    feed.onerror = () => feed.close();
+  }
+  try {
+    const r = keys ? await api('POST','/api/radar/read',{ keys, job: jobId })
+                   : await api('POST','/api/radar/check',{ job: jobId });
+    const sum = r.summary; delete r.summary;
+    S.radar = r;
+    if (keys) say(`Read ${sum.read} of ${keys.length}.`);
+    else {
+      const bits = [`${sum.new} new ${sum.new === 1 ? 'posting' : 'postings'}`, `${sum.read} read`];
+      if (sum.unread) bits.push(`${sum.unread} still to read`);
+      say(bits.join(', ') + (sum.failed.length ? `. Could not check ${listWords(sum.failed)}.` : '.'));
+    }
+    try { S.radar.opened = (await api('PUT','/api/radar/opened')).opened; } catch {}
+  } catch (e) { fail(e); say(''); }
+  finally { feed && feed.close(); busy(false); paintAll(); }
+}
+
+const daysSince = day => (Date.now() - new Date(day + 'T00:00:00').getTime()) / 864e5;
+
+// Drafts for several postings in one go, two at a time on the server. Each lands in the sidebar
+// as a draft application, exactly as Tailor would leave it, for review before anything is sent.
+async function radarDraft(ps) {
+  if (S.busy) return;
+  busy(true);
+  const jobId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random());
+  const say = t => { S.radarNote = t; const el = $('#radarstatus'); if (el) el.textContent = t; };
+  say(`Drafting ${ps.length} résumés…`);
+  let feed = null;
+  try { feed = new EventSource(`/api/progress/${jobId}`); } catch {}
+  if (feed) {
+    feed.onmessage = e => { try { const d = JSON.parse(e.data); say(d.text + (d.secs ? ` · ${d.secs}s` : '…')); } catch {} };
+    feed.onerror = () => feed.close();
+  }
+  try {
+    const r = await api('POST','/api/radar/draft',{ keys: ps.map(p => p.key), job: jobId });
+    const sum = r.summary; delete r.summary;
+    S.radar = r;
+    await loadTree();
+    say(`Drafted ${sum.drafted.length} of ${ps.length}: they are in the sidebar and under Tailored below.`
+        + (sum.failed.length ? ` Could not draft ${listWords(sum.failed)}.` : ''));
+  } catch (e) { fail(e); say(''); }
+  finally { feed && feed.close(); busy(false); paintAll(); }
+}
+
+function radarView() {
+  const w = h('div','m-auto w-full grid gap-6 pb-10');
+  w.dataset.t = 'radar';
+  w.style.maxWidth = '1020px';
+  const r = S.radar;
+  if (!r.watch.boards.length && !searchesOn(r.watch)) return w.append(radarEmpty()), w;
+
+  const g = radarGroups();
+  const lead = h('div');
+  const status = h('p','text-[13px] text-ink2 min-h-5');
+  status.id = 'radarstatus';
+  status.setAttribute('role','status');
+  status.textContent = S.radarNote || (g.worth.length
+    ? `${g.worth.length} open ${g.worth.length === 1 ? 'posting is' : 'postings are'} worth a look. Each was read against your content; nothing here is a guess.`
+    : 'Nothing open is worth a look yet.');
+  lead.append(status);
+  const broken = r.watch.boards.filter(b => r.boards[`${b.ats}:${b.board}`]?.ok === false);
+  for (const b of broken) {
+    const e = h('p','text-[12px] mt-1');
+    e.style.color = 'var(--unbacked)';
+    e.textContent = `Could not check ${b.company} on ${atsLabel(b.ats)}: ${r.boards[`${b.ats}:${b.board}`].error}. Its postings are kept as they were.`;
+    lead.append(e);
+  }
+  for (const src of ['linkedin', 'workable-search']) {
+    const st = r.boards[`${src}:search`];
+    if (!st || (st.ok && !st.error)) continue;
+    const e = h('p','text-[12px] mt-1');
+    e.style.color = st.ok ? 'var(--reworded)' : 'var(--unbacked)';
+    e.textContent = st.ok ? `${atsLabel(src)} stopped early: ${st.error}.` : `Could not search ${atsLabel(src)}: ${st.error}.`;
+    lead.append(e);
+  }
+  w.append(lead);
+
+  // The fits worth a résumé now: strong or good, posted lately, nothing drafted yet. A standing
+  // posting open since 2021 is left to a deliberate Tailor rather than drafted in a batch.
+  const best = g.worth.filter(p => ['Strong fit','Good fit'].includes(readFit(p).headline)
+                                   && (!p.posted || daysSince(p.posted) <= 21));
+  const each = r.cost_per_draft;
+  const draftAll = best.length > 1 ? radarAction(`Draft résumés for the ${best.length} best new`
+    + (each != null ? ` · about $${(each * best.length).toFixed(2)}` : ''), () => radarDraft(best), true) : null;
+  if (draftAll) draftAll.dataset.t = 'radar-draft-best';
+  w.append(radarSection('Worth a look', g.worth, 'worth', true, 'Read against your content and not ruled out. Best first.',
+    draftAll, p => radarCard(p)));
+
+  const cost = r.cost_per_read;
+  const readAll = g.unread.length ? radarAction(`Read ${g.unread.length === 1 ? 'it' : `these ${g.unread.length}`}`
+    + (cost != null ? ` · about $${(cost * g.unread.length).toFixed(2)}` : ''), () => radarRun(g.unread.map(p => p.key))) : null;
+  w.append(radarSection('Not read yet', g.unread, 'unread', true,
+    'Through your filters, past what one check reads. New-grad roles first, then the newest.', readAll,
+    p => radarRow(p, [], p.error)));
+
+  w.append(radarSection('Probably not', g.weak, 'weak', false,
+    'Read, and they ask for years you do not have yet, or something your content cannot back.', null, p => radarCard(p)));
+  w.append(radarSection('Set aside by your filters', g.aside, 'aside', false,
+    'Free: nothing was read. Change the filters in the watchlist, or read one anyway.', null,
+    p => radarRow(p, p.read ? [] : [radarAction('Read anyway', () => radarRun([p.key]))], null, p.set_aside)));
+  w.append(radarSection('Tailored', g.tailored, 'tailored', true, '', null,
+    p => radarRow(p, [radarAction('Open the application', () => { const [c, sl] = p.app.split('/'); openApp(c, sl); })],
+                  null, p.open ? '' : 'taken down since')));
+  w.append(radarSection('Not for you', g.dismissed, 'dismissed', false, '', null,
+    p => radarRow(p, [radarAction('Restore', () => radarDismiss(p, false))])));
+  return w;
+}
+
+function radarEmpty() {
+  const c = h('div','bg-panel border border-line rounded-lg p-8');
+  c.dataset.t = 'radar-empty';
+  c.append(h('h2','font-display font-bold text-[28px] tracking-[-.025em] mb-2','Watch the companies you would work for'),
+           h('p','text-ink2 mb-2 max-w-[660px]','The Radar checks their job boards for new postings and reads each one against your content before you spend a minute on it. It says which are worth a résumé and which want something you cannot honestly claim.'),
+           h('p','text-muted text-[13px] mb-6 max-w-[660px]','Filters on title and place run first and cost nothing. What gets through is read at about a cent a posting.'));
+  const add = h('button','h-11 px-5 rounded-md bg-brand text-onbrand font-medium inline-flex items-center gap-2 hover:bg-brandh');
+  add.append(icon('add','',18), document.createTextNode('Add a company'));
+  add.onclick = openWatchlist;
+  c.append(add, h('p','text-muted text-[12px] mt-4','Reads public boards on Greenhouse, Lever, Ashby, Workable, SmartRecruiters and Recruitee. Searches across every company are in the watchlist.'));
+  return c;
+}
+
+function radarAction(label, fn, primary) {
+  const b = h('button', (primary
+    ? 'h-8 px-3 rounded-md bg-brand text-onbrand hover:bg-brandh'
+    : 'h-8 px-3 rounded-md border border-line2 bg-panel text-ink2 hover:bg-canvas hover:text-ink')
+    + ' text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-40', label);
+  b.disabled = S.busy;
+  b.onclick = fn;
+  return b;
+}
+
+// A section folds when it is not the point of the visit; what it holds is still counted.
+function radarSection(title, items, key, openByDefault, sub, action, draw) {
+  const sec = h('section');
+  sec.dataset.t = `radar-${key}`;
+  if (!items.length && key !== 'worth') return sec;
+  const shut = S.radarOpen.has(key) ? false : S.radarOpen.has('-' + key) ? true : !openByDefault;
+  const head = h('div','flex items-center gap-3 mb-1');
+  const tog = h('button','flex items-center gap-2 text-left');
+  const car = icon('chevron_right','text-muted transition-transform',18);
+  if (!shut) car.style.transform = 'rotate(90deg)';
+  tog.append(car, h('h2','font-display font-bold text-[18px] tracking-tight', title),
+             h('span','text-muted text-[13px]', String(items.length)));
+  tog.setAttribute('aria-expanded', String(!shut));
+  tog.onclick = () => {
+    S.radarOpen.delete(key); S.radarOpen.delete('-' + key);
+    S.radarOpen.add(shut ? key : '-' + key);
+    paintDoc();
+  };
+  head.append(tog, h('span','flex-1'));
+  if (action && items.length) head.append(action);
+  sec.append(head);
+  if (sub && !shut && items.length) sec.append(h('p','text-muted text-[12px] mb-3 ml-[26px]', sub));
+  if (shut) return sec;
+  if (!items.length) {
+    sec.append(h('p','text-muted text-[13px] ml-[26px] py-2', key === 'worth' ? 'Nothing yet. Check now, or widen your filters.' : 'None.'));
+    return sec;
+  }
+  const list = h('div','grid gap-3');
+  items.forEach(p => list.append(draw(p)));
+  sec.append(list);
+  return sec;
+}
+
+function radarCard(p) {
+  const f = readFit(p);
+  const colour = verdictColour(f);
+  const c = h('article','bg-panel border border-line rounded-lg pl-5 pr-4 py-4 relative');
+  c.dataset.t = 'radar-card';
+  const spine = h('span','absolute left-0 top-4 bottom-4 w-[3px] rounded-full');
+  spine.style.background = colour;
+  c.append(spine);
+
+  const head = h('div','flex items-baseline gap-2 flex-wrap');
+  const hl = h('span','font-display font-bold text-[14px] tracking-tight', f.headline);
+  hl.style.color = colour;
+  head.append(hl);
+  if (S.radarSeen != null && p.read.at > (S.radarSeen || '')) {
+    const n = h('span','px-1.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide','New');
+    n.style.cssText = 'color:var(--verified);background:var(--verified-bg)';
+    head.append(n);
+  }
+  head.append(h('span','flex-1'), h('span','text-[12px] text-muted', f.total ? fitCount(f) : ''));
+  c.append(head,
+    h('h3','font-display font-bold text-[17px] tracking-tight leading-snug mt-1', p.title),
+    h('p','text-muted text-[12px] mt-0.5', postingMeta(p)));
+  if (p.read.summary) c.append(h('p','text-ink2 text-[13px] mt-2 leading-relaxed', p.read.summary));
+  if (p.read.pay) {
+    const pay = h('p','flex items-center gap-1.5 mt-1.5 text-[13px] font-medium');
+    pay.style.color = 'var(--verified)';
+    pay.append(icon('payments','',16), document.createTextNode(p.read.pay));
+    c.append(pay);
+  }
+  c.append(h('p','text-ink2 text-[13px] mt-2 leading-relaxed', f.advice));
+
+  const open = S.radarOpen.has('req:' + p.key);
+  const row = h('div','flex flex-wrap items-center gap-2 mt-3.5');
+  const tailor = radarAction('Tailor a résumé', () => tailorFromRadar(p), true);
+  tailor.prepend(icon('draft','',16));
+  const link = h('a','h-8 px-3 rounded-md border border-line2 bg-panel text-ink2 text-[12px] font-medium inline-flex items-center gap-1.5 hover:bg-canvas hover:text-ink');
+  link.href = p.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+  link.append(document.createTextNode('Posting'), icon('open_in_new','',15));
+  const nope = radarAction('Not for me', () => radarDismiss(p, true));
+  nope.dataset.t = 'radar-dismiss';
+  const why = h('button','ml-auto h-8 px-2 rounded-md text-[12px] font-medium text-ink2 hover:bg-canvas inline-flex items-center gap-1');
+  why.setAttribute('aria-expanded', String(open));
+  why.append(document.createTextNode(`What they ask for (${(p.read.requirements || []).length})`),
+             icon(open ? 'expand_less' : 'expand_more','',16));
+  why.onclick = () => { open ? S.radarOpen.delete('req:' + p.key) : S.radarOpen.add('req:' + p.key); paintDoc(); };
+  row.append(tailor, link, nope, why);
+  c.append(row);
+  if (open) {
+    const reqs = h('div','mt-3');
+    (p.read.requirements || []).forEach(r => reqs.append(requirementRow(r)));
+    c.append(reqs);
+  }
+  return c;
+}
+
+function radarRow(p, actions, error, reason) {
+  const row = h('div','flex items-center gap-3 px-4 py-2.5 rounded-lg bg-panel border border-line');
+  row.dataset.t = 'radar-row';
+  const col = h('div','flex-1 min-w-0');
+  const t = h('a','text-[13px] font-medium hover:underline truncate block', p.title);
+  t.href = p.url; t.target = '_blank'; t.rel = 'noopener noreferrer';
+  col.append(t, h('p','text-muted text-[12px] truncate', postingMeta(p, reason)));
+  if (error) {
+    const e = h('p','text-[12px]', error);
+    e.style.color = 'var(--unbacked)';
+    col.append(e);
+  }
+  row.append(col, ...(actions || []));
+  return row;
+}
+
+async function radarDismiss(p, dismissed) {
+  try {
+    S.radar = await api('PUT', `/api/radar/postings/${encodeURIComponent(p.key)}`, { dismissed });
+    paintDoc(); paintRadarBadge();
+  } catch (e) { fail(e); }
+}
+
+async function tailorFromRadar(p) {
+  busy(true);
+  try {
+    const r = await api('GET', `/api/radar/postings/${encodeURIComponent(p.key)}`);
+    S.view = 'app'; S.cur = null; S.st = null;
+    paintAll();
+    S.radarKey = p.key;
+    fillFromRadar(r);
+  } catch (e) { fail(e); } finally { busy(false); }
+}
+function fillFromRadar(r) {
+  const form = document.querySelector('[data-t=intake]');
+  if (!form) return;
+  const [co, ro, li] = form.querySelectorAll('input');
+  form.querySelector('textarea').value = r.jd;
+  co.value = r.company; ro.value = r.title; li.value = r.url;
+  co.dataset.typed = ro.dataset.typed = '1';   // already known, so no call to read them out of it
+  if (r.read) showFit(form, r.read, 'The Radar read this posting');
+}
+
+/* ---------- watchlist ---------- */
+let watchDraft = null;
+function openWatchlist() {
+  watchDraft = JSON.parse(JSON.stringify(S.radar.watch));
+  const save = h('button','h-9 px-4 rounded-lg bg-brand text-onbrand font-medium text-[13px] disabled:opacity-40 hover:bg-brandh','Saved');
+  save.id = 'watchsave'; save.disabled = true; save.onclick = saveWatch;
+  modal('Watchlist', 'The job boards the Radar checks, and the free filters that run before anything is read.',
+        buildWatch(), [save]);
+}
+function repaintWatch() {
+  const dirty = $('#watchsave') && !$('#watchsave').disabled;
+  $('#modal .body').replaceChildren(buildWatch());
+  if (dirty) touched();
+}
+function buildWatch() {
+  const w = h('div');
+  w.dataset.t = 'watchlist';
+
+  const add = h('section','p-5 rounded-lg bg-panel border border-line mb-8');
+  const ah = h('div','flex items-center gap-2 mb-1');
+  ah.append(icon('travel_explore','',19), h('h3','font-display font-bold text-[15px] tracking-tight','Add a company'));
+  add.append(ah, h('p','text-ink2 text-[13px] mb-3.5',
+    'Its name, or a link to its jobs page or to one of its postings. AlignCV looks for a public board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters and Recruitee.'));
+  const bar = h('div','flex gap-2');
+  const q = h('input','flex-1 h-10 rounded-md border-line2 bg-canvas text-[14px] placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/15');
+  q.placeholder = 'Trendyol, or https://jobs.lever.co/…';
+  q.dataset.t = 'watch-query';
+  const find = h('button','h-10 px-4 rounded-md bg-brand text-onbrand font-medium text-[13px] hover:bg-brandh disabled:opacity-50','Find');
+  const out = h('div','mt-3');
+  const run = async () => {
+    const query = q.value.trim();
+    if (!query) return;
+    find.disabled = true; find.textContent = 'Looking…';
+    out.replaceChildren(h('p','text-muted text-[13px]','Asking each board system for that name. A few seconds.'));
+    try {
+      const hits = await api('GET', `/api/radar/detect?q=${encodeURIComponent(query)}`);
+      out.replaceChildren();
+      if (!hits.length) out.append(h('p','text-ink2 text-[13px]',
+        'No public board with open roles under that name. Paste a link to their careers page or to one of their postings instead: plenty of companies post only on LinkedIn, and those the Radar cannot see.'));
+      const isLink = /^https?:\/\/|\.[a-z]{2,}\//i.test(query);
+      for (const hit of hits) out.append(candidate(hit, isLink ? (hit.employer || hit.board) : query));
+    } catch (e) { fail(e); out.replaceChildren(); }
+    finally { find.disabled = false; find.textContent = 'Find'; }
+  };
+  find.onclick = run;
+  q.onkeydown = e => { if (e.key === 'Enter') run(); };
+  bar.append(q, find);
+  add.append(bar, out);
+  w.append(add);
+
+  const watching = h('section','mb-9');
+  const wh = h('div','flex items-baseline gap-3 mb-3 pb-2.5 border-b');
+  wh.style.borderColor = 'var(--line2)';
+  wh.append(h('h3','font-display font-bold text-[18px] tracking-tight','Watching'),
+            h('span','flex-1 text-muted text-[13px]', `${watchDraft.boards.length} ${watchDraft.boards.length === 1 ? 'board' : 'boards'}`));
+  watching.append(wh);
+  if (!watchDraft.boards.length) watching.append(h('p','text-muted text-[13px]','Nothing yet. Add a company above.'));
+  watchDraft.boards.forEach((b, n) => {
+    const row = h('div','group flex items-center gap-3 py-2.5 border-b border-line');
+    row.dataset.t = 'watch-row';
+    const st = S.radar.boards[`${b.ats}:${b.board}`];
+    const link = h('a','text-muted text-[13px] hover:underline', `${atsLabel(b.ats)} · ${b.board}`);
+    link.href = BOARD_URL[b.ats](b.board); link.target = '_blank'; link.rel = 'noopener noreferrer';
+    const state = h('span','text-[12px] ' + (st && !st.ok ? '' : 'text-muted'),
+      !st ? 'not checked yet' : st.ok ? `${st.jobs} open` : `could not check: ${st.error}`);
+    if (st && !st.ok) state.style.color = 'var(--unbacked)';
+    row.append(field(b, 'company', 'Company', 1), link, h('span','flex-1'), state,
+               del(() => { watchDraft.boards.splice(n, 1); touched(); repaintWatch(); }, 'opacity-50 group-hover:opacity-100'));
+    watching.append(row);
+  });
+  w.append(watching);
+  w.append(buildSearches());
+
+  const fl = h('section');
+  const fh = h('div','flex items-baseline gap-3 mb-1 pb-2.5 border-b');
+  fh.style.borderColor = 'var(--line2)';
+  fh.append(h('h3','font-display font-bold text-[18px] tracking-tight','Filters'));
+  fl.append(fh, h('p','text-muted text-[12px] mt-2 mb-4','Free, and applied before anything is read. Whole words; case and accents are ignored, so istanbul matches İstanbul.'));
+  const group = (title, note, arr, ph) => {
+    const g = h('div','mb-5');
+    g.append(h('p','font-medium text-[13px]', title), h('p','text-muted text-[12px]', note), chipList(arr, ph));
+    return g;
+  };
+  fl.append(group('Roles', 'A title must contain one of these. Empty: every title.', watchDraft.filters.titles, 'Add a word…'),
+            group('Rule out', 'A title containing any of these is set aside.', watchDraft.filters.exclude, 'Add a word…'),
+            group('Places', 'The location must name one of these. Add “remote” for remote roles you can take from where you are. Empty: anywhere.', watchDraft.filters.locations, 'Add a place…'));
+  const cap = h('label','flex items-center gap-3 text-[13px]');
+  const num = h('input','w-20 h-9 rounded-md border-line2 bg-canvas text-[13px] focus:border-brand focus:ring-2 focus:ring-brand/15');
+  num.type = 'number'; num.min = '0'; num.max = '200'; num.value = watchDraft.reads_per_check;
+  num.oninput = () => { watchDraft.reads_per_check = Number(num.value || 0); touched(); };
+  const each = S.radar.cost_per_read;
+  cap.append(h('span','','Read at most'), num, h('span','text-ink2','postings per check, new-grad roles first'
+    + (each != null ? `. A read has cost about $${each.toFixed(3)}.` : '.')));
+  fl.append(cap);
+  w.append(fl);
+  return w;
+}
+// Searches find companies nobody named. Each one is a switch, and what it looks for.
+function buildSearches() {
+  const d = watchDraft.discover;
+  const sec = h('section','mb-9');
+  sec.dataset.t = 'watch-searches';
+  const head = h('div','flex items-baseline gap-3 mb-1 pb-2.5 border-b');
+  head.style.borderColor = 'var(--line2)';
+  head.append(h('h3','font-display font-bold text-[18px] tracking-tight','Searching'),
+              h('span','flex-1 text-muted text-[13px]', S.radar.where ? `in ${S.radar.where}` : 'nowhere yet: set a location'));
+  sec.append(head, h('p','text-muted text-[12px] mt-2 mb-3',
+    'Every company hiring there, not only the ones above. Each check asks for what was posted since the last one.'));
+  const toggle = (key, label, note) => {
+    const st = S.radar.boards[`${key === 'workable' ? 'workable-search' : 'linkedin'}:search`];
+    const row = h('label','flex items-start gap-3 py-2 cursor-pointer');
+    const box = h('input','mt-0.5 rounded border-line2 text-brand focus:ring-brand/30');
+    box.type = 'checkbox'; box.checked = !!d[key];
+    box.onchange = () => { d[key] = box.checked; touched(); };
+    const col = h('div','flex-1');
+    col.append(h('p','text-[13px] font-medium', label), h('p','text-muted text-[12px]', note));
+    const state = h('span','text-[12px] text-muted whitespace-nowrap',
+      !st ? '' : st.ok ? `${st.jobs} found last check` : `could not search: ${st.error}`);
+    if (st && !st.ok) state.style.color = 'var(--unbacked)';
+    row.append(box, col, state);
+    return row;
+  };
+  sec.append(toggle('linkedin', 'LinkedIn', 'Its public job search, read without an account, one request every second and a half. If LinkedIn asks for a pause, it gets one until the next check.'),
+             toggle('workable', 'Workable', 'Every company on Workable, with the whole posting, so nothing more is fetched.'));
+  const loc = h('label','flex items-center gap-3 text-[13px] mt-3');
+  const inp = h('input','w-48 h-9 rounded-md border-line2 bg-canvas text-[13px] placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/15');
+  inp.placeholder = S.radar.where || 'Turkey';
+  inp.value = d.location || '';
+  inp.oninput = () => { d.location = inp.value; touched(); };
+  loc.append(h('span','','Where'), inp, h('span','text-muted text-[12px]','Empty: the country in your profile.'));
+  sec.append(loc);
+  const g = h('div','mt-4');
+  g.append(h('p','font-medium text-[13px]','What LinkedIn is asked for'),
+           h('p','text-muted text-[12px]','One search each. More words find more, and take longer.'),
+           chipList(d.keywords, 'Add a search…'));
+  const t = h('div','mt-4');
+  t.append(h('p','font-medium text-[13px]','Software work'),
+           h('p','text-muted text-[12px]','A search reaches factories and banks too, so a title it finds must also have one of these.'),
+           chipList(d.titles, 'Add a word…'));
+  sec.append(g, t);
+  return sec;
+}
+function candidate(hit, company) {
+  const c = h('div','flex gap-3 items-start py-3 border-t border-line');
+  c.dataset.t = 'watch-candidate';
+  const col = h('div','flex-1 min-w-0');
+  const top = h('p','text-[13px]');
+  top.append(h('span','font-semibold', `${hit.label} · ${hit.board}`), document.createTextNode(` · ${hit.jobs} open`));
+  col.append(top);
+  // Whose board this is decides whether to watch it, and a guessed name can belong to anyone.
+  const who = h('p','text-[12px] mt-0.5');
+  who.textContent = hit.employer ? `The board says it belongs to ${hit.employer}.`
+                                 : 'The board does not name its company. Check the roles below are theirs.';
+  who.style.color = hit.employer ? 'var(--ink2)' : 'var(--reworded)';
+  col.append(who);
+  const ul = h('ul','mt-1.5 text-[12px] text-muted');
+  hit.sample.forEach(x => ul.append(h('li','truncate', x.location ? `${x.title} · ${x.location}` : x.title)));
+  col.append(ul);
+  const have = watchDraft.boards.some(b => b.ats === hit.ats && b.board === hit.board);
+  const add = h('button','h-8 px-3 rounded-md border border-line2 bg-panel text-[12px] font-medium hover:bg-canvas disabled:opacity-50', have ? 'Watching' : 'Watch');
+  add.disabled = have;
+  add.onclick = () => {
+    watchDraft.boards.push({ company, ats: hit.ats, board: hit.board });
+    touched(); repaintWatch();
+  };
+  c.append(col, add);
+  return c;
+}
+async function saveWatch() {
+  const btn = $('#watchsave'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    S.radar = await api('PUT','/api/radar/watch', watchDraft);
+    watchDraft = JSON.parse(JSON.stringify(S.radar.watch));
+    btn.textContent = 'Saved';
+    repaintWatch(); paintTop(); paintDoc(); paintRadarBadge();
+  } catch (e) { fail(e); btn.disabled = false; btn.textContent = 'Save changes'; }
+}
+
+/* ---------- cover letter ---------- */
+const LETTER_FLAG = {
+  number:   ['Number',   'Your content never states this figure.'],
+  tool:     ['Tool',     'Your content never names this.'],
+  employer: ['Employer', 'Your content never names this employer.'],
+};
+// A form field wants plain text. The model is told not to write markdown, but a hand edit or a
+// letter saved before that rule may still carry bold or a heading.
+const plainLetter = t => t.replace(/^#+\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').trim() + '\n';
+
+function letterFile(ext, text) {
+  // Named like the PDF download, so the two sit together in a downloads folder.
+  const who = (S.bank?.profile?.name || '').trim();
+  const company = pretty(S.st.company).replace(/\b\w/g, c => c.toUpperCase());
+  const stem = [who, S.st.role, company, 'cover letter'].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, '');
+  const a = h('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: ext === 'md' ? 'text/markdown' : 'text/plain' }));
+  a.download = `${stem}.${ext}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Opening shows the saved letter. Only the first open, or an explicit rewrite, calls the model:
+// this used to write and bill a fresh letter every time the button was pressed.
+async function openLetter() {
+  if (S.letter) return showLetter();
+  busy(true);
+  const ctx = S.cur;
+  let r;
+  try { r = await api('POST', url() + '/cover-letter', {}); }
+  catch (e) { busy(false); return fail(e); }
+  busy(false);
+  if (S.cur !== ctx) return;                   // written for an application that is no longer open
+  S.letter = r.letter;
+  showLetter();
+}
+
+function letterFlags(flags) {
+  const box = h('div');
+  box.dataset.t = 'letter-flags';
+  if (!flags.length) {
+    box.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-[13px]';
+    box.style.cssText = 'color:var(--verified);background:var(--verified-bg)';
+    box.append(icon('verified','',17), document.createTextNode('Checked against your content: no number, tool or employer it does not back.'));
+    return box;
+  }
+  // Shown, never fixed silently: the person decides whether "two years" is fair, and a figure
+  // quietly deleted from a sentence leaves a sentence that no longer says anything.
+  box.className = 'px-4 py-3 rounded-lg border-l-4';
+  box.style.cssText = 'background:var(--unbacked-bg);border-color:var(--unbacked)';
+  const n = flags.length;
+  const head = h('p','font-semibold text-[13px]', `${n} ${n === 1 ? 'thing' : 'things'} in this letter your content does not back`);
+  head.style.color = 'var(--unbacked)';
+  box.append(head, h('p','text-ink2 text-[12px] mb-2','Check you can stand behind each one, or edit it out. Nothing has been removed.'));
+  const ul = h('ul','grid gap-1.5');
+  for (const f of flags) {
+    const [tag, why] = LETTER_FLAG[f.kind] || LETTER_FLAG.tool;
+    const li = h('li','flex gap-2.5 items-baseline text-[13px]');
+    li.dataset.t = 'letter-flag';
+    const t = h('span','flex-none px-1.5 py-0.5 rounded text-[11px] font-semibold', tag);
+    t.style.cssText = 'color:var(--unbacked);background:var(--canvas)';
+    const body = h('span','min-w-0 text-ink2');
+    body.title = why;
+    body.append(h('b','text-ink font-semibold', f.text), document.createTextNode(' in “' + f.context + '”'));
+    li.append(t, body);
+    ul.append(li);
+  }
+  box.append(ul);
+  return box;
+}
+
+function showLetter() {
+  const L = S.letter;
+  const sub = () => `Written ${ago(L.made)} from this posting and your content. Edits save to this application.`;
+  const save = h('button','h-9 px-4 rounded-lg bg-brand text-onbrand font-medium text-[13px] disabled:opacity-40 hover:bg-brandh','Saved');
+  save.id = 'lettersave'; save.disabled = true;
+
+  const wrap = h('div','grid gap-4');
+  wrap.dataset.t = 'letter';
+  let flags = letterFlags(L.flags);
+  const ta = h('textarea','w-full min-h-[340px] p-5 rounded-lg border border-line2 bg-panel text-ink text-[14px] leading-relaxed resize-y focus:outline-none focus:border-ink2');
+  ta.id = 'lettertext';
+  ta.value = L.text;
+  ta.setAttribute('aria-label','Cover letter');
+  const count = h('span','text-muted text-[12px] mr-auto');
+  const recount = () => { count.textContent = `${(ta.value.match(/\S+/g) || []).length} words`; };
+  recount();
+  // Grown to fit, so the whole letter reads at once and the modal scrolls, not a box inside it.
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+  ta.oninput = () => { save.disabled = false; save.textContent = 'Save changes'; recount(); grow(); };
+  save.onclick = async () => {
+    save.disabled = true; save.textContent = 'Saving…';
+    try {
+      S.letter = (await api('PUT', url() + '/cover-letter', { text: ta.value })).letter;
+      L.made = S.letter.made;
+      // Re-checked on save, so a figure typed in by hand is flagged like one the model wrote.
+      const fresh = letterFlags(S.letter.flags);
+      flags.replaceWith(fresh); flags = fresh;
+      $('#modalsub').textContent = sub();
+      save.textContent = 'Saved';
+    } catch (e) { fail(e); save.disabled = false; save.textContent = 'Save changes'; }
+  };
+
+  const withIcon = (b, name) => { b.prepend(icon(name,'',15)); return b; };
+  const copy = withIcon(radarAction('Copy', async () => {
+    const text = plainLetter(ta.value);
+    try { await navigator.clipboard.writeText(text); }
+    catch { ta.select(); document.execCommand('copy'); }        // no clipboard API off localhost
+    copy.lastChild.textContent = 'Copied';
+    setTimeout(() => { copy.lastChild.textContent = 'Copy'; }, 1600);
+  }), 'content_copy');
+  copy.dataset.t = 'letter-copy';
+  const txt = withIcon(radarAction('.txt', () => letterFile('txt', plainLetter(ta.value))), 'download');
+  const md = withIcon(radarAction('.md', () => letterFile('md', ta.value.trim() + '\n')), 'download');
+  txt.title = 'Download as plain text'; md.title = 'Download as markdown';
+  txt.dataset.t = 'letter-txt'; md.dataset.t = 'letter-md';
+  const tools = h('div','flex flex-wrap items-center gap-2');
+  tools.append(count, copy, txt, md);
+
+  const rw = h('section','pt-4 border-t border-line');
+  rw.append(h('h4','font-display font-semibold text-[14px] mb-0.5','Rewrite it'),
+            h('p','text-muted text-[12px] mb-2.5','Say what to change. It rewrites the letter above, your edits included, from your content only. One model call.'));
+  const row = h('div','flex flex-wrap gap-2');
+  const inp = h('input','flex-1 min-w-[220px] h-8 px-3 rounded-md border border-line2 bg-panel text-[13px] text-ink placeholder:text-muted focus:outline-none focus:border-ink2');
+  inp.placeholder = 'Shorter, mention the Unity project, in Turkish…';
+  inp.setAttribute('aria-label','How to rewrite the letter');
+  const chips = h('div','flex flex-wrap gap-1.5 mt-2.5');
+  const controls = [];
+  const rewrite = async instruction => {
+    instruction = instruction.trim();
+    if (S.busy) return;
+    busy(true);
+    for (const c of [...controls, save]) c.disabled = true;
+    ta.readOnly = inp.readOnly = true;
+    go.lastChild.textContent = instruction ? 'Rewriting…' : 'Writing a new one…';
+    const ctx = S.cur;
+    let r;
+    try {
+      r = await api('POST', url() + '/cover-letter', instruction ? { instruction, text: ta.value } : {});
+    } catch (e) {
+      busy(false); fail(e);
+      for (const c of controls) c.disabled = false;
+      save.disabled = save.textContent === 'Saved';
+      ta.readOnly = inp.readOnly = false;
+      go.lastChild.textContent = 'Rewrite';
+      return;
+    }
+    busy(false);
+    if (S.cur !== ctx) return closeModal(true);   // written for an application that is no longer open
+    S.letter = r.letter;
+    showLetter();
+  };
+  const go = withIcon(radarAction('Rewrite', () => inp.value.trim() && rewrite(inp.value), true), 'edit');
+  go.dataset.t = 'letter-rewrite';
+  inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) rewrite(inp.value); };
+  for (const s of ['Shorter', 'More direct', 'In Turkish']) {
+    const c = h('button','px-2.5 py-1 rounded-md border border-line2 bg-canvas text-[12px] text-ink2 hover:bg-sunk hover:text-ink transition-colors disabled:opacity-40', s);
+    c.onclick = () => rewrite(s);
+    chips.append(c); controls.push(c);
+  }
+  const fresh = radarAction('Write a new one', () => rewrite(''));
+  fresh.title = 'Start over from the posting. Your edits are not kept.';
+  chips.append(h('span','flex-1'), fresh);
+  controls.push(go, fresh, copy, txt, md);
+  row.append(inp, go);
+  rw.append(row, chips);
+
+  wrap.append(flags, ta, tools, rw);
+  modal('Cover letter', sub(), wrap, [save]);
+  // Measured a frame later: the Tailwind runtime styles freshly added classes asynchronously,
+  // and measured at once the padding and type size were not applied yet, clipping the sign-off.
+  requestAnimationFrame(() => requestAnimationFrame(grow));
+}
+
+/* ---------- modal ---------- */
+function modal(title, sub, node, actions) {
+  $('#modal h2').textContent = title;
+  $('#modalsub').textContent = sub || '';
+  $('#modalactions').replaceChildren(...(actions || []));
+  $('#modal .body').replaceChildren(node);
+  $('#scrim').classList.remove('hidden');
+}
+function closeModal(force) {
+  const save = $('#banksave') || $('#watchsave') || $('#lettersave');
+  if (!force && save && !save.disabled) {          // unsaved work: never discard it silently
+    fail(new Error('You have unsaved changes here. Save them, or choose Discard changes.'));
+    save.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}], 320);
+    if (!$('#bankdiscard')) {
+      const d = h('button','h-9 px-3.5 rounded-lg border border-line2 text-[13px] font-medium hover:bg-panel','Discard changes');
+      d.id = 'bankdiscard';
+      d.style.color = 'var(--unbacked)';
+      d.onclick = () => { draft = null; closeModal(true); };
+      $('#modalactions').prepend(d);
+    }
+    return;
+  }
+  $('#bankdiscard')?.remove();
+  $('#scrim').classList.add('hidden');
+}
+$('#modalx').onclick = () => closeModal(false);
+$('#scrim').onclick = e => { if (e.target.id === 'scrim') closeModal(false); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeNav(); closeModal(false); $('#err').classList.add('hidden'); }
+});
+</script>

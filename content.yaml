@@ -1,0 +1,181 @@
+# AlignCV content bank — the single source of truth.
+# Bullet identity is "<item id>.<index>", cited by every bullet on every resume.
+# Edited through the app's "Your content" view, or by hand.
+#
+# Deniz is made up, so the app has something to show. Replace everything here with your own.
+profile:
+  name: Deniz Örnek
+  email: deniz@example.com
+  phone: +90 555 000 00 00
+  location: Istanbul, Turkey
+  github: github.com/example
+  linkedin: linkedin.com/in/example
+  availability: Lives in Istanbul; available for on-site or hybrid work anywhere in the city.
+education:
+- id: ait
+  school: Aegean Institute of Technology
+  location: Izmir, Turkey
+  degree: B.Sc. in Computer Engineering
+  dates: Sep 2021 - Jan 2026
+- id: porto
+  school: Porto School of Engineering
+  location: Porto, Portugal
+  degree: Erasmus+ Exchange Student, Computer Engineering
+  dates: Feb 2024 - May 2024
+experience:
+- id: lumen
+  role: AI Engineer
+  org: Lumen Data & AI
+  location: Istanbul, Turkey
+  dates: Jun 2026 - Nov 2026
+  tech: [Python, FastAPI, Azure AI Search, Azure Cosmos DB, RAG, React, TypeScript]
+  bullets:
+  - id: lumen.a1c4
+    text: Built a retrieval agent over 12,000 internal policy documents with Azure AI Search and FastAPI,
+      including a "Compare with Current Policy" view that shows where a draft departs from the rules and quotes the
+      clause it conflicts with.
+  - id: lumen.b7e2
+    text: Wrote an ingestion pipeline that reads scanned contracts, extracts dates and signatures, and
+      stores them in Azure Cosmos DB, so questions about expiry dates no longer need a person to open
+      the file and read it through.
+  - id: lumen.c3d9
+    text: Set up a golden set of 150 questions and a nightly evaluation run, which caught two regressions
+      in answer quality before they reached users and made every prompt change comparable with the last.
+  - id: lumen.d5f8
+    text: Compared three chunking strategies on the golden set and raised answer accuracy from 71% to 86%
+      by splitting on section headings instead of a fixed length.
+  - id: lumen.e2a6
+    text: Built the React and TypeScript front end, with citations that open the source page beside the
+      answer.
+- id: orbita
+  role: Software Engineering Intern
+  org: Orbita
+  location: Istanbul, Turkey
+  dates: Jul 2025 - Aug 2025
+  tech: [Go, PostgreSQL, Redis, Docker, Prometheus, Grafana, JWT]
+  bullets:
+  - id: orbita.f1b3
+    text: Built a backend service in Go with a REST API and JWT authentication for an internal billing
+      tool used by two teams, with migrations and integration tests run on every merge request.
+  - id: orbita.a8c7
+    text: Set up Prometheus and Grafana dashboards for the service, tracking p95 latency and error rate
+      against agreed targets, and alerts that name the endpoint at fault.
+  - id: orbita.b2d4
+    text: Wrote a worker pool with a 1,000-task queue backed by PostgreSQL, containerized with Docker, to
+      move slow exports out of the request path and let them resume after a restart.
+  - id: orbita.c9e5
+    text: Reduced latency on the most requested endpoints by adding a Redis cache, with end-to-end tests
+      that check cached and fresh answers match after every kind of write.
+- id: helios
+  role: Machine Learning Intern
+  org: Helios Energy
+  location: Izmir, Turkey
+  dates: Jun 2024 - Aug 2024
+  tech: [Python, PyTorch, pandas]
+  bullets:
+  - id: helios.d4a1
+    text: Trained a PyTorch model that forecasts hourly output for 40 solar plants from weather data and
+      past production.
+  - id: helios.e6b9
+    text: Cut forecast error by 18.6% against the seasonal baseline on a held-out year, using walk-forward
+      validation to keep future data out of training.
+  - id: helios.f3c2
+    text: Packaged the model as a scheduled job that writes the next day's forecast before 06:00.
+projects:
+- id: beacon
+  name: BEACON
+  subtitle: Alert Routing & Incident Timeline
+  context: Hackathon
+  tech: [TypeScript, Fastify, Redis, BullMQ, PostgreSQL, OpenTelemetry]
+  link: ''
+  bullets:
+  - id: beacon.a5d3
+    text: Built an alert router that groups related alerts into one incident and pages the right person
+      once, by phone or chat depending on severity and the hour, with rules kept in a versioned file that the on-call team edits by
+      pull request.
+  - id: beacon.b9f6
+    text: Ran the routing steps on Redis and BullMQ with retries and a dead-letter queue, stored every
+      decision in PostgreSQL and traced each alert end to end with OpenTelemetry, so a missed page can be
+      explained afterwards.
+  - id: beacon.c4e8
+    text: Cut duplicate pages in a replay of 30 days of alerts from 212 to 19 by grouping on service and
+      cause instead of alert name.
+  - id: beacon.d7a2
+    text: Added a timeline view that reconstructs what happened during an incident from alerts, deploys
+      and chat messages.
+- id: fleet
+  name: Fault Forecaster
+  subtitle: Fault-code prediction for delivery vans
+  context: Hackathon
+  tech: [Python, PyTorch, LSTM]
+  link: ''
+  bullets:
+  - id: fleet.e1c7
+    text: Built a system that predicts the next diagnostic trouble codes for a van from its telemetry, so a
+      workshop can order the part and plan the repair before the van breaks down on a route.
+  - id: fleet.f8b4
+    text: Combined an LSTM with a Markov model and reached 92.8% Recall@5 on vans the model had never seen,
+      after splitting the data by vehicle instead of by date.
+  - id: fleet.a9d2
+    text: Built a page for workshop staff that lists the vans most likely to fail this week, with the
+      telemetry behind each prediction.
+- id: moot
+  name: Moot
+  subtitle: Courtroom practice for law students
+  context: ''
+  tech: [Python, LangGraph, Qdrant, React, RAG]
+  link: ''
+  bullets:
+  - id: moot.a2e5
+    text: Designed a turn-based simulation in LangGraph where opposing agents argue a case in order, a third
+      scores the student's replies, and the judge's questions depend on what was said earlier in the
+      hearing.
+  - id: moot.b6d8
+    text: Implemented retrieval over 9,000 published court decisions with Qdrant, so every argument links to
+      the decision it relies on and an argument with no source is dropped before the student sees it.
+  - id: moot.c1f9
+    text: Built the React interface for reading a case, answering an argument and reviewing the transcript.
+- id: match3
+  name: Endless Match-3
+  subtitle: Grid, matching and board state
+  context: ''
+  tech: [Unity, C#]
+  link: ''
+  bullets:
+  - id: match3.d3b7
+    text: Wrote a grid system in Unity that finds matches with a non-recursive flood fill, so large boards
+      cannot overflow the stack, and keeps the board's data separate from its animation so a move always
+      gives the same result.
+  - id: match3.e9a4
+    text: Pooled tile objects to remove garbage collection pauses during long chains, which had
+      been visible as dropped frames on older phones.
+  - id: match3.f5c6
+    text: Added a check that shuffles the board when no move is left.
+- id: tidewatch
+  name: Tidewatch
+  subtitle: Ferry delays on a map
+  context: Personal
+  tech: [Rust, SQLite, Svelte]
+  link: ''
+  bullets:
+  - id: tidewatch.a7f1
+    text: Wrote a Rust service that polls public ferry positions, stores them in SQLite and estimates delays
+      per pier.
+  - id: tidewatch.b3c8
+    text: Built a Svelte map that loads in under a second on a phone and works offline with the last known
+      positions.
+  - id: tidewatch.c6d2
+    text: Covered the delay estimate with 24 tests built from recorded days, including two storms.
+skills:
+  Languages: [Python, Go, TypeScript, SQL, C#, Rust]
+  ML/AI: [PyTorch, scikit-learn, pandas, NumPy, LangGraph, RAG, Azure AI Search]
+  Systems: [Docker, Linux, PostgreSQL, Redis, Qdrant, Azure Cosmos DB, Prometheus, Grafana]
+  Spoken Languages: [Turkish (native), English (fluent)]
+  Tools: [Git, GitHub Actions, Unity, React, Svelte]
+never_claim:
+- The Fault Forecaster metric is "92.8% Recall@5". Never restate it as "92.8% accuracy" or any other
+  metric name.
+- LangChain was never used in any project. Never list it. (LangGraph is a different library and IS
+  supported, see Moot.)
+- Moot was never used by a law school. Never claim real users for it.
+- The Beacon duplicate count comes from a replay of recorded alerts, not from production. Say so.

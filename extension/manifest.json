@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "AlignCV capture",
+  "version": "1.0",
+  "description": "Open the job posting you are looking at in AlignCV on this machine.",
+  "permissions": ["activeTab", "scripting"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Open this posting in AlignCV" },
+  "content_scripts": [{
+    "matches": ["https://www.linkedin.com/*"],
+    "js": ["capture.js", "linkedin.js"],
+    "run_at": "document_idle"
+  }]
+}

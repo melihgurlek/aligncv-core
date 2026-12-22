@@ -1,0 +1,154 @@
+%% AlignCV resume template — matches Deniz's "Eng Main" layout.
+%% Jinja delimiters are retagged so they do not collide with LaTeX braces.
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+% Calibri is not freely licensed; Carlito is metric-compatible and ships with TeX Live.
+% lining figures are mandatory: the oldstyle default extracts as mojibake and destroys ATS parsing.
+\usepackage[sfdefault,lining]{carlito}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \input{glyphtounicode}
+\fi
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.45in}
+\addtolength{\evensidemargin}{-0.45in}
+\addtolength{\textwidth}{0.9in}
+\addtolength{\topmargin}{-.45in}
+\addtolength{\textheight}{0.9in}
+
+\urlstyle{same}
+\frenchspacing   % no sentence spacing after B.Sc. or Ph.D.
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Section headings: upright, no small caps, rule immediately beneath.
+\titleformat{\section}{\vspace{-2pt}\raggedright\large}{}{0em}{}[\color{black}\titlerule \vspace{-6pt}]
+
+\ifPDFTeX\pdfgentounicode=1\fi
+
+% \small here is deliberately outside the group: it sizes the bullet marker as well as
+% the text. Bracing it, as \resumeProject needs, renders the markers a size too large.
+% The switch dies with the surrounding itemize, and every item in one wants it.
+\newcommand{\resumeItem}[1]{\item\small{#1 \vspace{-1pt}}}
+
+%% Education: "<b>School,</b> Location" with dates right, then the degree beneath.
+\newcommand{\resumeEducation}[4]{
+  \vspace{-1pt}\item
+    \begin{tabular*}{0.99\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1,} #2 & #3 \\
+    \end{tabular*}
+    \vspace{1pt}\\ \textbf{#4}
+    \vspace{-4pt}
+}
+
+%% Experience: "<b>Role,</b> Company" with dates right. One line, no location.
+\newcommand{\resumeHeading}[3]{
+  \vspace{-1pt}\item
+    \begin{tabularx}{0.99\textwidth}[t]{X@{\extracolsep{\fill}}r}
+      \textbf{#1,} #2 & #3 \\
+    \end{tabularx}\vspace{-5pt}
+}
+
+%% Projects: a single bold line, no right-hand column.
+\newcommand{\resumeProject}[2]{
+  % \small is a switch, and \item opens no group, so an unbraced one leaked into every
+  % later project and shrank its title. Brace it so it ends with the tech line.
+  \vspace{1pt}\item \textbf{#1}\ifx\relax#2\relax\else\\ {\small #2}\fi\vspace{-5pt}
+}
+
+% Sized here, not at the item: \item typesets the label before the item body runs, so the
+% \small inside \resumeItem never reached the marker. The first bullet of every list came
+% out full size and only the ones after it inherited the leak from the item above.
+% labelitemii is the one that does the work - resume bullets are nested inside the outer
+% sectioning list, so they are level two. labelitemi is kept in step for whatever comes next.
+\renewcommand\labelitemi{{\small\textbullet}}
+\renewcommand\labelitemii{{\small\textbullet}}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.17in, itemsep=1pt, topsep=2pt, parsep=0pt]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-4pt}}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    {\Huge << profile.name >>} \\ \vspace{3pt}
+    \small << contact_line1 >> \\ \vspace{1pt}
+    \small << contact_line2 >>
+\end{center}
+\vspace{-6pt}
+
+<% if education %>
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+<% for e in education %>
+    \resumeEducation{<< e.school >>}{<< e.location >>}{<< e.dates >>}{<< e.degree >>}
+<% endfor %>
+  \resumeSubHeadingListEnd
+<% endif %>
+
+<% if skills %>
+%-----------SKILLS-----------
+\section{Skills}
+ \begin{itemize}[leftmargin=0in, label={}, itemsep=1pt, topsep=2pt]
+    \small{\item{
+<% for group, items in skills.items() %><% if items %>
+     \textbf{<< group >>:} << items >> \\<% endif %>
+<% endfor %>
+    }}
+ \end{itemize}
+ \vspace{-8pt}
+<% endif %>
+
+<% if experience %>
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+<% for x in experience %>
+    \resumeHeading{<< x.role >>}{<< x.org >>}{<< x.dates >>}
+      \resumeItemListStart
+<% for b in x.bullets %>
+        \resumeItem{<< b >>}
+<% endfor %>
+      \resumeItemListEnd
+<% endfor %>
+  \resumeSubHeadingListEnd
+<% endif %>
+
+<% if projects %>
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+<% for p in projects %>
+      \resumeProject{<< p.heading >>}{<% if p.tech %><< p.tech >><% endif %>}
+          \resumeItemListStart
+<% for b in p.bullets %>
+            \resumeItem{<< b >>}
+<% endfor %>
+          \resumeItemListEnd
+<% endfor %>
+    \resumeSubHeadingListEnd
+<% endif %>
+
+\end{document}
